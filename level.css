@@ -9,18 +9,41 @@
 .level .ribbon-left { width: min(48vw, 100svh); }
 .level .ribbon-right { width: min(70vw, 150svh); }
 
-.level .game { --left: -54; --top: 1; --width: 23; }
-.level .camera { --left: 26; --top: 0; --width: 24; --flip: -1; --angle: 8deg; }
-.level .mouse { --left: 36; --top: 24; --width: 20; }
-.level .flash { --left: -53; --top: 29; --width: 13; --flip: -1; --angle: 15deg; }
-.level .keyboard { --left: 18; --top: 41; --width: 42; }
-.level .green { --left: -27; --top: 2.3; }
-.level .green-bottom { --left: 9; --top: 54; --angle: 75deg; }
-.level .blue { --left: 20; --top: .3; --width: 6.4; }
-.level .blue-bottom { --left: -29; --top: 51; --angle: 75deg; }
-.level .star { --left: -47; --top: 18.1; }
-.level .pink-left { --left: -46; --top: 51; }
-.level .pink-right { --left: 44; --top: 16; }
+.level .game { left: calc(-3.4 * var(--unit)); --top: 1.15; --width: 22; }
+.level .mouse { left: auto; right: calc(-4.2 * var(--unit)); --top: -.8; --width: 24.5; }
+.level .camera {
+  display: block;
+  left: calc(-9.8 * var(--unit));
+  top: auto;
+  bottom: calc(-2.5 * var(--unit));
+  --width: 19.5;
+}
+.level .flash {
+  left: 30%;
+  top: auto;
+  bottom: calc(-9.5 * var(--unit));
+  --width: 12.5;
+  --flip: -1;
+  --angle: 22deg;
+}
+.level .keyboard {
+  left: auto;
+  right: calc(-9 * var(--unit));
+  top: auto;
+  bottom: calc(-7.4 * var(--unit));
+  --width: 39;
+}
+.level .green { display: block; left: 23.15%; --top: 2.2; }
+.level .green-bottom {
+  left: 59.1%;
+  top: auto;
+  bottom: calc(-1.15 * var(--unit));
+  --angle: 75deg;
+}
+.level .blue { left: 70.7%; --top: 1; --width: 6.3; }
+.level .star { left: calc(-2.4 * var(--unit)); top: 34.5%; }
+.level .pink-left { display: block; left: 21%; top: auto; bottom: calc(.8 * var(--unit)); }
+.level .pink-right { left: auto; right: calc(-.2 * var(--unit)); top: 42%; }
 
 .level-home:focus-visible { outline: 3px solid white; outline-offset: 6px; }
 
@@ -39,10 +62,9 @@
   .level-panel { width: 100%; }
   .level .ribbon-left { width: 57%; }
   .level .ribbon-right { width: 83%; }
-  .level .game { --left: -41; --top: 3; --width: 22; }
-  .level .flash { --left: 22; --top: 4; --width: 13; }
-  .level .blue { --left: 24; --top: 24; }
-  .level .keyboard { --left: 15; --top: 58; }
+  .level .game { --width: 20; }
+  .level .mouse { --width: 20; }
+  .level .keyboard { --width: 34; }
 }
 
 .level-complete {
