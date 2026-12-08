@@ -1,0 +1,46 @@
+.level { padding-bottom: clamp(12px, 2vw, 30px); }
+
+.level .scenery {
+  top: 0;
+  height: max(100svh, 100%);
+}
+
+.level .ribbon { bottom: auto; top: 0; }
+.level .ribbon-left { width: min(48vw, 100svh); }
+.level .ribbon-right { width: min(70vw, 150svh); }
+
+.level .game { --left: -54; --top: 1; --width: 23; }
+.level .camera { --left: 26; --top: 0; --width: 24; --flip: -1; --angle: 8deg; }
+.level .mouse { --left: 36; --top: 24; --width: 20; }
+.level .flash { --left: -53; --top: 29; --width: 13; --flip: -1; --angle: 15deg; }
+.level .keyboard { --left: 18; --top: 41; --width: 42; }
+.level .green { --left: -27; --top: 2.3; }
+.level .green-bottom { --left: 9; --top: 54; --angle: 75deg; }
+.level .blue { --left: 20; --top: .3; --width: 6.4; }
+.level .blue-bottom { --left: -29; --top: 51; --angle: 75deg; }
+.level .star { --left: -47; --top: 18.1; }
+.level .pink-left { --left: -46; --top: 51; }
+.level .pink-right { --left: 44; --top: 16; }
+
+.level-home:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+
+.level-panel {
+  width: min(100%, 95vw, 1400px, max(800px, 205svh));
+  margin-top: clamp(16px, 2vw, 36px);
+  padding: clamp(12px, 1.8vw, 28px);
+  border-radius: clamp(20px, 1.6vw, 30px);
+  background: #fff;
+  color: #25143b;
+  color-scheme: light;
+}
+
+@media (max-width: 700px) {
+  .level { padding-inline: 12px; }
+  .level-panel { width: 100%; }
+  .level .ribbon-left { width: 57%; }
+  .level .ribbon-right { width: 83%; }
+  .level .game { --left: -41; --top: 3; --width: 22; }
+  .level .flash { --left: 22; --top: 4; --width: 13; }
+  .level .blue { --left: 24; --top: 24; }
+  .level .keyboard { --left: 15; --top: 58; }
+}

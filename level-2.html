@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#7600c9">
-  <title>Тетрика — собери пазлы</title>
+  <title>Тетрика — воздушные шарики</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="level.css">
   <link rel="stylesheet" href="level-2.css">
   <script src="level-2.js" defer></script>
 </head>
@@ -36,29 +37,25 @@
       <img class="logo" src="assets/logo_full.svg" width="312" height="44" alt="Тетрика — проект VK">
     </a>
 
-    <div class="level-panel">
-      <section class="puzzle picture-puzzle" aria-label="Пазл с изображением">
-        <div class="picture-layout">
-          <img class="puzzle-reference" src="assets/puzzle_full.webp" width="1209" height="849" alt="Образец собранного пазла">
-          <div class="board" role="group" aria-label="Поле картинки"></div>
-          <div class="tray" role="group" aria-label="Кусочки картинки"></div>
+    <section class="level-panel balloon-level" aria-labelledby="balloon-title">
+      <header class="balloon-header">
+        <h1 id="balloon-title">Лопни 5 шариков</h1>
+        <p class="balloon-score" role="status" aria-label="Лопнуто шариков">0 / 5</p>
+      </header>
+      <div class="balloon-stage">
+        <canvas tabindex="0" aria-label="Игровая сцена" aria-describedby="balloon-controls"></canvas>
+        <span class="aim" aria-hidden="true"></span>
+        <button class="throw-button" type="button">Бросить дротик</button>
+        <div class="balloon-result" hidden>
+          <p role="status">Молодец! Первое задание пройдено!</p>
         </div>
-        <p class="puzzle-status" role="status"></p>
-      </section>
-
-      <section class="puzzle word-puzzle" aria-label="Пазл из слов">
-        <div class="board" role="group" aria-label="Места для слов"></div>
-        <div class="tray" role="group" aria-label="Слова"></div>
-        <p class="puzzle-status" role="status"></p>
-      </section>
-
-    </div>
+      </div>
+      <p id="balloon-controls" class="balloon-controls">
+        <span class="desktop-controls">Зажми правую кнопку мыши и поверни камеру. Левая кнопка — бросок.</span>
+        <span class="touch-controls">Проведи пальцем, чтобы повернуть камеру, затем нажми «Бросить дротик».</span>
+        <span class="keyboard-controls">На клавиатуре используй стрелки и пробел.</span>
+      </p>
+    </section>
   </main>
-
-  <dialog class="level-complete" aria-labelledby="completion-title">
-    <h1 id="completion-title">Молодец! Ты справился!</h1>
-    <button class="next-level" type="button">Идем дальше!</button>
-    <p class="next-status" role="status"></p>
-  </dialog>
 </body>
 </html>

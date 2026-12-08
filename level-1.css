@@ -1,0 +1,150 @@
+.word-puzzle { margin-top: 10px; }
+.picture-layout {
+  display: grid;
+  grid-template-columns: .55fr 1.3fr 1.25fr;
+  gap: clamp(10px, 1.8vw, 24px);
+  align-items: start;
+}
+.puzzle-reference {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+.board, .tray { min-width: 0; }
+.picture-puzzle .board {
+  display: grid;
+  grid-template-columns: 406fr 332fr 469fr;
+  grid-template-rows: 272fr 332fr 243fr;
+  aspect-ratio: 1207 / 847;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f7f0ff;
+}
+.picture-puzzle .tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(8px, 1.25vw, 18px);
+}
+.picture-puzzle .tray .cell { aspect-ratio: 1.35; }
+.picture-puzzle .tray .piece { position: absolute; inset: 0; }
+
+.cell, .piece {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+.cell { position: relative; }
+.cell:empty { outline: 1px dashed #b896d8; outline-offset: -1px; }
+.piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.picture-puzzle .piece img { position: absolute; inset: 0; }
+.picture-puzzle .board .piece img { object-fit: fill; }
+.tray .piece img { border-radius: 6px; }
+.cell.is-over { z-index: 1; outline: 3px solid #8d25d5; outline-offset: -3px; }
+.cell.is-over { background: #ecd8ff; }
+.piece.is-dragging { opacity: .3; }
+
+.word-puzzle :is(.board, .tray) { display: flex; flex-wrap: wrap; gap: 8px; }
+.word-puzzle .tray {
+  min-height: clamp(54px, 5.2vw, 70px);
+  margin-top: 9px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #f7f0ff;
+}
+.word-puzzle .tray.is-over { outline: 2px solid #8d25d5; outline-offset: -2px; }
+.word-puzzle .cell {
+  flex: 1 0 clamp(92px, 9.4vw, 128px);
+  min-height: clamp(42px, 4.3vw, 58px);
+}
+.word-puzzle .tray .cell { flex-grow: 0; }
+.word-puzzle .tray .cell:empty { display: none; }
+.word-puzzle .board .cell:last-child { margin-right: 19px; }
+.word-puzzle .board .cell:last-child::after {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 5px);
+  transform: translateY(-50%);
+  font-size: 23px;
+  font-weight: 800;
+  content: "!";
+}
+.word-puzzle .piece { position: absolute; inset: 0; }
+.word-puzzle .cell { border-radius: 9px; }
+.word-puzzle .piece, .piece:not(:has(img)).drag-ghost {
+  border-radius: 9px;
+  background: #ead7ff;
+  padding: 0 4px;
+  font-size: clamp(16px, 1.65vw, 22px);
+  font-weight: 800;
+}
+.puzzle-status { min-height: 1.4em; margin: 7px 0 0; color: #5e168b; font-weight: 800; }
+.piece.drag-ghost { position: fixed; inset: 0 auto auto 0; z-index: 10; pointer-events: none; cursor: grabbing; }
+
+.level-complete {
+  width: min(480px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(24px, 6vw, 48px);
+  overflow: visible;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 20px 70px #21003a59;
+  color: #25143b;
+  color-scheme: light;
+  text-align: center;
+}
+.level-complete::backdrop { background: rgb(24 3 39 / 72%); }
+.level-complete h1 { margin: 0 0 14px; font-size: clamp(24px, 4vw, 36px); line-height: 1.15; }
+.next-level {
+  min-height: 48px;
+  padding: 8px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #7600c9;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.next-level:hover { background: #6500ac; }
+.next-level:focus-visible { outline: 3px solid #7600c9; outline-offset: 4px; }
+.next-status { margin: 8px 0 0; color: #523968; }
+.next-status:empty { margin: 0; }
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti span { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; }
+
+@media (max-width: 700px) {
+  .picture-layout { grid-template-columns: 1.15fr 1fr; }
+  .puzzle-reference { grid-column: 1 / -1; width: min(34%, 145px); justify-self: center; }
+  .word-puzzle .cell { flex-basis: 76px; }
+  .word-puzzle .piece { font-size: clamp(14px, 3.5vw, 16px); }
+}

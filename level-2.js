@@ -1,192 +1,345 @@
+const canvas = document.querySelector(".balloon-stage canvas");
+const ctx = canvas.getContext("2d");
+const scoreLabel = document.querySelector(".balloon-score");
+const result = document.querySelector(".balloon-result");
+const throwButton = document.querySelector(".throw-button");
+const goal = 5;
+const near = 0.2;
+
 const grade = new URLSearchParams(location.search).get("grade");
 if (/^[1-5]$/.test(grade)) {
   document.querySelector(".level-home").href = `index.html?grade=${grade}`;
 }
 
-const puzzles = [...document.querySelectorAll(".puzzle")];
-const completion = document.querySelector(".level-complete");
-const nextLevel = completion.querySelector(".next-level");
-const nextStatus = completion.querySelector(".next-status");
+const camera = { yaw: 0, pitch: 0 };
+const colors = [
+  ["#ffb2df", "#ff55a8", "#a10476"],
+  ["#a4f9ff", "#29dcfb", "#0052aa"],
+  ["#efffa4", "#b9ee24", "#4c7800"],
+  ["#ecd3ff", "#ad5bff", "#6116b2"],
+  ["#fff1a2", "#ffc840", "#ba6300"],
+];
+const balloons = [
+  [0, 0, 7], [.55, 1.3, 8], [-.62, -.8, 7.5], [1.33, .6, 7],
+  [-1.45, 1.7, 9], [2.05, -1, 8], [-2.25, .1, 7], [2.85, 1.4, 8],
+  [-2.95, -1.3, 9],
+].map(([angle, height, distance], index) => ({
+  angle, height, distance, index, radius: 0.64 + index % 3 * .06,
+  colors: colors[index % colors.length], popped: false,
+}));
 
-nextLevel.addEventListener("click", () => {
-  nextStatus.textContent = "Следующий уровень пока недоступен.";
+const darts = [];
+const bursts = [];
+const keys = new Set();
+let look = null;
+let score = 0;
+let time = 0;
+let lastFrame = 0;
+let lastThrow = -1;
+let completedAt = Infinity;
+let width = 0;
+let height = 0;
+let focal = 0;
+
+const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+
+function cameraAxes() {
+  const sy = Math.sin(camera.yaw), cy = Math.cos(camera.yaw);
+  const sp = Math.sin(camera.pitch), cp = Math.cos(camera.pitch);
+  return {
+    right: { x: cy, y: 0, z: -sy },
+    up: { x: -sy * sp, y: cp, z: -cy * sp },
+    forward: { x: sy * cp, y: sp, z: cy * cp },
+  };
+}
+
+function project(point, axes) {
+  const z = dot(point, axes.forward);
+  if (z <= near) return null;
+  const scale = focal / z;
+  return {
+    x: width / 2 + dot(point, axes.right) * scale,
+    y: height / 2 - dot(point, axes.up) * scale,
+    z, scale,
+  };
+}
+
+function placeBalloon(balloon) {
+  const { angle, height, distance, index } = balloon;
+  const drift = Math.sin(time * (.43 + index * .023) + index) * .13;
+  balloon.x = Math.sin(angle + drift) * distance;
+  balloon.z = Math.cos(angle + drift) * distance;
+  balloon.y = height + Math.sin(time * .78 + index * 1.4) * .5;
+}
+
+function rotate(dx, dy) {
+  camera.yaw = (camera.yaw + dx) % (2 * Math.PI);
+  camera.pitch = Math.max(-1.35, Math.min(1.35, camera.pitch + dy));
+}
+
+function stopLooking() {
+  if (!look) return;
+  const { id } = look;
+  look = null;
+  canvas.classList.remove("is-looking");
+  if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+}
+
+canvas.addEventListener("contextmenu", (event) => event.preventDefault());
+canvas.addEventListener("pointerdown", (event) => {
+  if (score === goal || !event.isPrimary) return;
+  canvas.focus({ preventScroll: true });
+  if (event.pointerType === "touch" || event.button === 2) {
+    look = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    canvas.setPointerCapture(event.pointerId);
+    canvas.classList.add("is-looking");
+  } else if (event.button === 0) {
+    throwDart();
+  }
 });
 
-completion.addEventListener("close", () => {
-  nextStatus.textContent = "";
-  completion.querySelector(".confetti")?.remove();
+canvas.addEventListener("pointermove", (event) => {
+  if (look?.id !== event.pointerId) return;
+  if (event.pointerType !== "touch" && !(event.buttons & 2)) {
+    stopLooking();
+    return;
+  }
+  rotate((event.clientX - look.x) * .006, (look.y - event.clientY) * .006);
+  look.x = event.clientX;
+  look.y = event.clientY;
 });
 
-function launchConfetti() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-
-  const layer = document.createElement("div");
-  layer.className = "confetti";
-  layer.setAttribute("aria-hidden", "true");
-  completion.append(layer);
-
-  const colors = ["#ff59b5", "#28dffa", "#9b34e8", "#9ee900", "#ffc419"];
-  const animations = Array.from({ length: 64 }, (_, i) => {
-    const piece = document.createElement("span");
-    piece.style.left = `${Math.random() * 100}%`;
-    piece.style.backgroundColor = colors[i % colors.length];
-    layer.append(piece);
-    return piece.animate([
-      { transform: "translateY(0) rotate(0)", opacity: 1 },
-      { transform: `translate(${(Math.random() - .5) * 30}vw, 105vh) rotate(${360 + Math.random() * 720}deg)`, opacity: .2 },
-    ], { duration: 1300 + Math.random() * 900, delay: Math.random() * 360 });
+for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+  canvas.addEventListener(type, (event) => {
+    if (look?.id === event.pointerId) stopLooking();
   });
-  Promise.allSettled(animations.map((animation) => animation.finished)).then(() => layer.remove());
 }
 
-function updateCompletion() {
-  const allSolved = puzzles.every((puzzle) => puzzle.hasAttribute("data-solved"));
-  if (!allSolved || completion.open) return;
-  completion.showModal();
-  launchConfetti();
-}
-
-function shuffle(items) {
-  const result = [...items];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  if (result.every((item, i) => item === items[i])) {
-    result.push(result.shift());
-  }
-  return result;
-}
-
-function setupPuzzle(puzzle, pieces, completeMessage, solutions = [pieces]) {
-  const board = puzzle.querySelector(".board");
-  const tray = puzzle.querySelector(".tray");
-  const compactTray = puzzle.classList.contains("word-puzzle");
-  const status = puzzle.querySelector(".puzzle-status");
-  let drag = null;
-
-  function move(piece, destination) {
-    const source = piece.parentElement;
-    if (destination === tray) destination = tray.querySelector(".cell:empty");
-    if (!destination || source === destination) return;
-
-    const occupant = destination.querySelector(".piece");
-    if (occupant) source.append(occupant);
-    destination.append(piece);
-    if (compactTray && source.parentElement === tray && !occupant) tray.append(source);
-
-    const ordered = [...board.children].map((cell) => cell.querySelector(".piece"));
-    const complete = solutions.some((solution) => ordered.every((item, index) => item === solution[index]));
-    status.textContent = complete
-      ? completeMessage
-      : ordered.every(Boolean) ? "Проверь порядок кусочков." : "";
-    puzzle.toggleAttribute("data-solved", complete);
-    updateCompletion();
-    return true;
-  }
-
-  function makeCell(container, piece) {
-    const cell = document.createElement("div");
-    cell.className = "cell";
-    if (piece) cell.append(piece);
-    container.append(cell);
-  }
-
-  pieces.forEach(() => makeCell(board));
-  shuffle(pieces).forEach((piece) => makeCell(tray, piece));
-
-  function dropTarget(event) {
-    const hit = document.elementFromPoint(event.clientX, event.clientY);
-    const cell = hit?.closest(".cell");
-    if (cell && puzzle.contains(cell)) return cell;
-    return compactTray && tray.contains(hit) && drag.piece.parentElement.parentElement === board
-      ? tray
-      : null;
-  }
-
-  function clearDrag() {
-    if (!drag) return;
-    const { id, piece, ghost, target } = drag;
-    drag = null;
-    ghost?.remove();
-    target?.classList.remove("is-over");
-    piece.classList.remove("is-dragging");
-    if (puzzle.hasPointerCapture(id)) puzzle.releasePointerCapture(id);
-  }
-
-  puzzle.addEventListener("dragstart", (event) => event.preventDefault());
-
-  puzzle.addEventListener("pointerdown", (event) => {
-    const piece = event.target.closest(".piece");
-    if (!piece || !event.isPrimary || event.button !== 0) return;
-
-    clearDrag();
+canvas.addEventListener("keydown", (event) => {
+  if (event.key.startsWith("Arrow")) {
     event.preventDefault();
-    drag = { piece, id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, target: null };
-    puzzle.setPointerCapture(event.pointerId);
-  });
+    keys.add(event.key);
+  } else if (event.code === "Space") {
+    event.preventDefault();
+    if (!event.repeat) throwDart();
+  }
+});
+canvas.addEventListener("keyup", (event) => keys.delete(event.key));
+canvas.addEventListener("blur", () => keys.clear());
+window.addEventListener("blur", stopLooking);
+throwButton.addEventListener("click", throwDart);
 
-  puzzle.addEventListener("pointermove", (event) => {
-    if (!drag || event.pointerId !== drag.id) return;
-    if (event.buttons === 0) {
-      clearDrag();
-      return;
+function throwDart() {
+  if (score === goal || time - lastThrow < .24) return;
+  lastThrow = time;
+  darts.push({ ...cameraAxes(), distance: 0 });
+}
+
+function pointOnDart(dart, distance) {
+  const offset = Math.max(0, 1 - distance / 5);
+  return {
+    x: dart.forward.x * distance + (dart.right.x * .68 - dart.up.x * .48) * offset,
+    y: dart.forward.y * distance + (dart.right.y * .68 - dart.up.y * .48) * offset,
+    z: dart.forward.z * distance + (dart.right.z * .68 - dart.up.z * .48) * offset,
+  };
+}
+
+function dartImpact(balloon, start, end) {
+  // Scale the vertical axis so the balloon's oval can be tested as a sphere.
+  const path = { x: end.x - start.x, y: (end.y - start.y) / 1.15, z: end.z - start.z };
+  const center = { x: balloon.x - start.x, y: (balloon.y - start.y) / 1.15, z: balloon.z - start.z };
+  const along = Math.max(0, Math.min(1, dot(center, path) / dot(path, path)));
+  const dx = center.x - path.x * along, dy = center.y - path.y * along, dz = center.z - path.z * along;
+  return dx * dx + dy * dy + dz * dz <= balloon.radius ** 2 ? along : Infinity;
+}
+
+function pop(balloon) {
+  balloon.popped = true;
+  score += 1;
+  scoreLabel.textContent = `${score} / ${goal}`;
+  bursts.push({ x: balloon.x, y: balloon.y, z: balloon.z, color: balloon.colors[1], since: time });
+  if (score === goal) {
+    stopLooking();
+    completedAt = time + .55;
+  }
+}
+
+function advanceDarts(dt) {
+  if (!dt) return;
+  for (let i = darts.length - 1; i >= 0; i--) {
+    const dart = darts[i];
+    const start = pointOnDart(dart, dart.distance);
+    dart.distance += 29 * dt;
+    const end = pointOnDart(dart, dart.distance);
+    let hit = null;
+    let closest = Infinity;
+    for (const balloon of balloons) {
+      if (balloon.popped || score === goal) continue;
+      const impact = dartImpact(balloon, start, end);
+      if (impact < closest) {
+        closest = impact;
+        hit = balloon;
+      }
     }
-    if (!drag.ghost) {
-      if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
-      const bounds = drag.piece.getBoundingClientRect();
-      drag.offsetX = drag.x - bounds.left;
-      drag.offsetY = drag.y - bounds.top;
-      drag.ghost = drag.piece.cloneNode(true);
-      drag.ghost.classList.add("drag-ghost");
-      drag.ghost.setAttribute("aria-hidden", "true");
-      drag.ghost.style.width = `${bounds.width}px`;
-      drag.ghost.style.height = `${bounds.height}px`;
-      document.body.append(drag.ghost);
-      drag.piece.classList.add("is-dragging");
+    if (hit) pop(hit);
+    if (hit || dart.distance > 28 || score === goal) darts.splice(i, 1);
+  }
+}
+
+function line(a, b, axes) {
+  const start = project(a, axes), end = project(b, axes);
+  if (!start || !end) return;
+  ctx.moveTo(start.x, start.y);
+  ctx.lineTo(end.x, end.y);
+}
+
+function drawArena(axes) {
+  const sky = ctx.createLinearGradient(0, 0, 0, height);
+  sky.addColorStop(0, "#170931");
+  sky.addColorStop(.56, "#352073");
+  sky.addColorStop(1, "#16103d");
+  ctx.fillStyle = sky;
+  ctx.fillRect(0, 0, width, height);
+
+  ctx.strokeStyle = "#b890ff48";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (const floor of [-3.1, 4.7]) {
+    for (const radius of [4, 8, 12, 18, 26]) {
+      for (let i = 0; i < 64; i++) {
+        const a = i * Math.PI / 32, b = (i + 1) * Math.PI / 32;
+        line({ x: radius * Math.sin(a), y: floor, z: radius * Math.cos(a) },
+          { x: radius * Math.sin(b), y: floor, z: radius * Math.cos(b) }, axes);
+      }
     }
-    drag.ghost.style.transform = `translate(${event.clientX - drag.offsetX}px, ${event.clientY - drag.offsetY}px)`;
-    drag.target?.classList.remove("is-over");
-    drag.target = dropTarget(event);
-    drag.target?.classList.add("is-over");
-  });
+    for (let i = 0; i < 16; i++) {
+      const angle = i * Math.PI / 8;
+      for (const start of [2, 6, 10, 14, 18, 22]) {
+        const x = Math.sin(angle), z = Math.cos(angle);
+        line({ x: x * start, y: floor, z: z * start },
+          { x: x * (start + 4), y: floor, z: z * (start + 4) }, axes);
+      }
+    }
+  }
+  ctx.stroke();
+}
 
-  puzzle.addEventListener("pointerup", (event) => {
-    if (!drag || event.pointerId !== drag.id) return;
-    const { piece, ghost } = drag;
-    const destination = ghost ? dropTarget(event) : null;
-    clearDrag();
-    move(piece, destination);
-  });
+function drawBalloon(balloon, point) {
+  const { x, y, scale } = point;
+  const r = balloon.radius * scale;
+  if (x < -r || x > width + r || y < -r * 2 || y > height + r * 2) return;
 
-  for (const type of ["pointercancel", "lostpointercapture"]) {
-    puzzle.addEventListener(type, (event) => {
-      if (event.pointerId === drag?.id) clearDrag();
+  ctx.strokeStyle = "#ece0ffc4";
+  ctx.lineWidth = Math.max(1, r / 22);
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 1.18);
+  ctx.bezierCurveTo(x + r * .54, y + r * 1.65, x - r * .34, y + r * 1.9, x + r * .24, y + r * 2.23);
+  ctx.stroke();
+
+  ctx.fillStyle = balloon.colors[1];
+  ctx.beginPath();
+  ctx.moveTo(x, y + r * 1.04);
+  ctx.lineTo(x - r * .17, y + r * 1.25);
+  ctx.lineTo(x + r * .17, y + r * 1.25);
+  ctx.fill();
+
+  const shine = ctx.createRadialGradient(x - r * .32, y - r * .4, r * .08, x, y, r * 1.15);
+  balloon.colors.forEach((color, index) => shine.addColorStop(index / 2, color));
+  ctx.fillStyle = shine;
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, r * 1.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "#fffc";
+  ctx.beginPath();
+  ctx.ellipse(x - r * .35, y - r * .52, r * .13, r * .24, .68, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawDart(dart, axes) {
+  const tip = project(pointOnDart(dart, dart.distance), axes);
+  const tail = project(pointOnDart(dart, Math.max(.24, dart.distance - .65)), axes);
+  if (!tip || !tail) return;
+  ctx.strokeStyle = "#fff0b3";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(tail.x, tail.y);
+  ctx.lineTo(tip.x, tip.y);
+  ctx.stroke();
+  ctx.fillStyle = "#fff";
+  ctx.beginPath();
+  ctx.arc(tip.x, tip.y, Math.min(6, Math.max(2, tip.scale * .045)), 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawBursts(axes) {
+  for (let index = bursts.length - 1; index >= 0; index--) {
+    const burst = bursts[index];
+    const age = (time - burst.since) / .55;
+    if (age >= 1) {
+      bursts.splice(index, 1);
+      continue;
+    }
+    const point = project(burst, axes);
+    if (!point) continue;
+    ctx.fillStyle = burst.color;
+    ctx.globalAlpha = 1 - age;
+    for (let i = 0; i < 12; i++) {
+      const angle = i * Math.PI / 6;
+      const radius = point.scale * (age * 1.6 + .2);
+      ctx.fillRect(point.x + Math.cos(angle) * radius, point.y + Math.sin(angle) * radius, 5, 5);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function frame(now) {
+  const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .04) : 0;
+  lastFrame = now;
+  time += dt;
+
+  if (score < goal) {
+    rotate((Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"))) * dt * 1.8,
+      (Number(keys.has("ArrowUp")) - Number(keys.has("ArrowDown"))) * dt * 1.8);
+  }
+  balloons.forEach(placeBalloon);
+  advanceDarts(dt);
+
+  const axes = cameraAxes();
+  drawArena(axes);
+  balloons.filter((balloon) => !balloon.popped)
+    .map((balloon) => ({ balloon, point: project(balloon, axes) }))
+    .filter(({ point }) => point)
+    .sort((a, b) => b.point.z - a.point.z)
+    .forEach(({ balloon, point }) => drawBalloon(balloon, point));
+  darts.forEach((dart) => drawDart(dart, axes));
+  drawBursts(axes);
+
+  if (time >= completedAt) {
+    result.hidden = false;
+    return;
+  }
+  requestAnimationFrame(frame);
+}
+
+function resize() {
+  width = canvas.clientWidth;
+  height = canvas.clientHeight;
+  focal = Math.min(width, height) * .86;
+  const density = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  ctx.setTransform(density, 0, 0, density, 0, 0);
+  if (score === goal && !result.hidden) {
+    const axes = cameraAxes();
+    drawArena(axes);
+    balloons.forEach((balloon) => {
+      const point = project(balloon, axes);
+      if (!balloon.popped && point) drawBalloon(balloon, point);
     });
   }
-  window.addEventListener("blur", clearDrag);
 }
 
-
-function makePiece(content) {
-  const piece = document.createElement("div");
-  piece.className = "piece";
-  piece.append(content);
-  return piece;
-}
-
-const picturePieces = Array.from({ length: 9 }, (_, index) => {
-  const image = document.createElement("img");
-  image.src = `assets/puzzle${index + 1}.webp`;
-  image.alt = `Кусочек картинки ${index + 1}`;
-  image.draggable = false;
-  return makePiece(image);
-});
-
-const wordPieces = ["С", "настоящим", "другом", "все", "возможно"].map(makePiece);
-const [s, real, friend, all, possible] = wordPieces;
-setupPuzzle(document.querySelector(".picture-puzzle"), picturePieces, "Картинка собрана!");
-setupPuzzle(document.querySelector(".word-puzzle"), wordPieces, "Фраза собрана!", [
-  wordPieces,
-  [s, real, friend, possible, all],
-]);
+resize();
+new ResizeObserver(resize).observe(canvas);
+requestAnimationFrame(frame);
