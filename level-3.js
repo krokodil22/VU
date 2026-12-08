@@ -12,7 +12,7 @@ const score = document.querySelector(".typing-score strong");
 const status = document.querySelector(".typing-status");
 const input = document.querySelector("#typing-input");
 const startOverlay = stage.querySelector(".typing-start");
-const goal = 20;
+const goal = 15;
 
 const grade = new URLSearchParams(location.search).get("grade");
 if (/^[1-5]$/.test(grade)) {
@@ -59,13 +59,12 @@ function addToy(item) {
 let width = 0;
 let height = 0;
 let spacing = 0;
-let speed = 0;
+let baseSpeed = 0;
 let toySize = 0;
 let time = 0;
 let lastFrame = 0;
 let travel = 0;
 let nextEntry = 0;
-let direction = 1;
 let extension = .14;
 let caught = 0;
 let target = null;
@@ -130,19 +129,17 @@ input.addEventListener("input", () => {
 });
 
 function advanceBelt(dt) {
-  if (target && !target.liftAt) {
-    const x = beltX(target.toy);
-    const margin = edgeMargin();
-    if ((direction > 0 && x >= width - margin) || (direction < 0 && x <= margin)) {
-      direction = -direction;
-    }
-  } else {
-    direction = 1;
-  }
-  travel += direction * dt * speed / spacing;
+  const speed = baseSpeed * (1 + caught * .05);
+  travel += dt * speed / spacing;
   belt.style.backgroundPositionX = `${travel * spacing}px`;
 
-  if (direction < 0) return;
+  if (target && !target.gripAt && beltX(target.toy) >= width) {
+    removeToy(target.toy);
+    target = null;
+    extension = .14;
+    status.textContent = "Игрушка уехала. Выбери следующее слово.";
+  }
+
   for (const toy of [...toys]) {
     if (toy !== target?.toy && beltX(toy) >= width + spacing / 2) removeToy(toy);
   }
@@ -248,13 +245,8 @@ function resize() {
   width = stage.clientWidth;
   height = stage.clientHeight;
   spacing = Math.max(74, width / 7);
-  speed = Math.max(70, width / 6.4) * .275;
+  baseSpeed = Math.max(70, width / 6.4) * .275;
   toySize = Math.min(142, Math.max(76, innerWidth * .13));
-  if (target && !target.liftAt) {
-    const x = beltX(target.toy);
-    const margin = edgeMargin();
-    travel += (Math.max(margin, Math.min(x, width - margin)) - x) / spacing;
-  }
   if (caught === goal) frame(lastFrame);
 }
 
