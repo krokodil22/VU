@@ -48,7 +48,7 @@
   pointer-events: none;
 }
 
-.balloon-result {
+:is(.balloon-start, .balloon-result) {
   position: absolute;
   inset: 0;
   background: #140626ce;
@@ -56,9 +56,25 @@
   text-align: center;
 }
 
-.balloon-result:not([hidden]) { display: grid; place-items: center; }
+:is(.balloon-start, .balloon-result):not([hidden]) { display: grid; place-content: center; justify-items: center; }
+.balloon-start button {
+  min-height: 52px;
+  padding: 10px 32px;
+  border: 0;
+  border-radius: 999px;
+  background: white;
+  color: #3b0b64;
+  font: inherit;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.balloon-start button:hover { background: #f2e4ff; }
+.balloon-start button:focus-visible { outline: 3px solid #cba2ff; outline-offset: 4px; }
+.balloon-start-status { max-width: 28ch; margin: 12px; }
+.balloon-start-status:empty { display: none; }
 .balloon-result p { margin: 20px; font-size: clamp(24px, 4.5vw, 46px); font-weight: 900; }
-.balloon-stage:has(.balloon-result:not([hidden])) .aim { visibility: hidden; }
+.balloon-stage:has(:is(.balloon-start, .balloon-result):not([hidden])) .aim { visibility: hidden; }
 
 .balloon-controls { display: none; margin: 10px 0 0; color: #533569; font-size: clamp(13px, 2vw, 16px); }
 
