@@ -1,4 +1,4 @@
-.level { padding-bottom: clamp(24px, 4vw, 78px); }
+.level { padding-bottom: clamp(12px, 2vw, 30px); }
 
 .level .scenery {
   top: 0;
@@ -25,18 +25,28 @@
 .level-home:focus-visible { outline: 3px solid white; outline-offset: 6px; }
 
 .level-panel {
-  width: min(100%, 77.5vw, 1488px);
-  min-height: min(77.5svh, 837px);
-  margin-top: clamp(28px, 3vw, 58px);
-  padding: clamp(24px, 3vw, 54px);
+  width: min(100%, 86vw, 1120px);
+  margin-top: clamp(16px, 2vw, 36px);
+  padding: clamp(12px, 1.8vw, 28px);
   border-radius: clamp(20px, 1.6vw, 30px);
   background: #fff;
   color: #25143b;
   color-scheme: light;
 }
 
-.puzzle { max-width: 970px; margin: 22px auto 0; }
-.picture-layout { display: grid; grid-template-columns: 1.28fr 1fr; gap: clamp(12px, 3vw, 42px); align-items: start; }
+.word-puzzle { margin-top: 10px; }
+.picture-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 1.25fr;
+  gap: clamp(10px, 1.8vw, 24px);
+  align-items: start;
+}
+.puzzle-reference {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
 .board, .tray { min-width: 0; }
 .picture-puzzle .board {
   display: grid;
@@ -91,11 +101,20 @@
 .piece.is-dragging { opacity: .3; }
 
 .word-puzzle :is(.board, .tray) { display: flex; flex-wrap: wrap; gap: 8px; }
-.word-puzzle .tray { margin-top: 9px; }
+.word-puzzle .tray {
+  min-height: 54px;
+  margin-top: 9px;
+  padding: 6px;
+  border-radius: 12px;
+  background: #f7f0ff;
+}
+.word-puzzle .tray.is-over { outline: 2px solid #8d25d5; outline-offset: -2px; }
 .word-puzzle .cell {
   flex: 1 0 92px;
   min-height: 42px;
 }
+.word-puzzle .tray .cell { flex-grow: 0; }
+.word-puzzle .tray .cell:empty { display: none; }
 .word-puzzle .board .cell:last-child { margin-right: 19px; }
 .word-puzzle .board .cell:last-child::after {
   position: absolute;
@@ -159,7 +178,9 @@
 .confetti span { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; }
 
 @media (max-width: 700px) {
-  .level-panel { width: 100%; padding: clamp(14px, 4vw, 28px); }
+  .level-panel { width: 100%; }
+  .picture-layout { grid-template-columns: 1.15fr 1fr; }
+  .puzzle-reference { grid-column: 1 / -1; width: min(40%, 170px); justify-self: center; }
   .level .ribbon-left { width: 57%; }
   .level .ribbon-right { width: 83%; }
   .level .game { --left: -41; --top: 3; --width: 22; }

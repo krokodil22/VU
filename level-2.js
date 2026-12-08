@@ -61,16 +61,19 @@ function shuffle(items) {
 function setupPuzzle(puzzle, pieces, completeMessage) {
   const board = puzzle.querySelector(".board");
   const tray = puzzle.querySelector(".tray");
+  const compactTray = puzzle.classList.contains("word-puzzle");
   const status = puzzle.querySelector(".puzzle-status");
   let drag = null;
 
   function move(piece, destination) {
     const source = piece.parentElement;
+    if (destination === tray) destination = tray.querySelector(".cell:empty");
     if (!destination || source === destination) return;
 
     const occupant = destination.querySelector(".piece");
     if (occupant) source.append(occupant);
     destination.append(piece);
+    if (compactTray && source.parentElement === tray && !occupant) tray.append(source);
 
     const ordered = [...board.children].map((cell) => cell.querySelector(".piece"));
     const complete = ordered.every((item, index) => item === pieces[index]);
@@ -93,8 +96,12 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
   shuffle(pieces).forEach((piece) => makeCell(tray, piece));
 
   function dropTarget(event) {
-    const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
-    return cell && puzzle.contains(cell) ? cell : null;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const cell = hit?.closest(".cell");
+    if (cell && puzzle.contains(cell)) return cell;
+    return compactTray && tray.contains(hit) && drag.piece.parentElement.parentElement === board
+      ? tray
+      : null;
   }
 
   function clearDrag() {
