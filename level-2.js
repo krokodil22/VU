@@ -30,18 +30,34 @@ const balloons = [
   [-1.02, -2.1, 7.5],
   [2.05, -2.1, 8],
   [-2.1, 3.1, 9],
-].map(([angle, height, distance], index) => ({
-  angle, height, distance, index, radius: 0.64 + index % 3 * .06,
-  colors: colors[index % colors.length], popped: false,
-}));
+].map(makeBalloon);
 const goal = balloons.length;
-const runes = [
-  ["Феху", "M 9 27 V 6 M 9 13 L 24 5 M 9 20 L 24 12"],
-  ["Уруз", "M 8 26 V 6 L 24 15 V 26"],
-  ["Турисаз", "M 10 27 V 5 M 10 10 L 24 16 L 10 22"],
-  ["Райдо", "M 9 27 V 5 L 24 11 L 9 16 L 24 27"],
-  ["Тейваз", "M 16 27 V 5 M 7 14 L 16 5 L 25 14"],
-].map(([name, path]) => ({ name, path, drawing: new Path2D(path) }));
+const extraBalloonPositions = [
+  [.46, -1.45, 7.8],
+  [-.51, 1.95, 8.2],
+  [1.48, .15, 7.6],
+  [-1.57, -.25, 7.6],
+  [Math.PI, .4, 8.2],
+];
+const runePairs = [
+  ["Феху", "M 9 27 V 6 M 9 13 L 24 5 M 9 20 L 24 12", "M 9 27 V 6 M 9 13 L 24 5 M 9 20 L 24 12 M 9 26 L 24 19"],
+  ["Уруз", "M 8 26 V 6 L 24 15 V 26", "M 8 26 V 6 L 24 15 V 26 H 18"],
+  ["Турисаз", "M 10 27 V 5 M 10 10 L 24 16 L 10 22", "M 22 27 V 5 M 22 10 L 8 16 L 22 22"],
+  ["Райдо", "M 9 27 V 5 L 24 11 L 9 16 L 24 27", "M 9 27 V 5 L 24 11 L 9 16 L 24 27 H 17"],
+  ["Тейваз", "M 16 27 V 5 M 7 14 L 16 5 L 25 14", "M 16 27 V 5 M 7 14 L 16 5 L 25 14 M 10 23 L 16 17 L 22 23"],
+].map(([name, path, similar]) => [
+  { name, path, drawing: new Path2D(path) },
+  { path: similar, drawing: new Path2D(similar) },
+]);
+const runes = runePairs.map(([rune]) => rune);
+const runePool = runePairs.flat();
+
+function makeBalloon([angle, height, distance], index) {
+  return {
+    angle, height, distance, index, radius: 0.64 + index % 3 * .06,
+    colors: colors[index % colors.length], popped: false,
+  };
+}
 
 const darts = [];
 const bursts = [];
@@ -242,6 +258,7 @@ function shuffle(items) {
 function startRuneRound() {
   if (!targetRune) {
     score = 0;
+    balloons.push(...extraBalloonPositions.map((position, index) => makeBalloon(position, goal + index)));
     scoreLabel.setAttribute("aria-label", "Найдено подходящих рун");
     runeTarget.hidden = false;
   }
@@ -250,7 +267,7 @@ function startRuneRound() {
   runePath.setAttribute("d", targetRune.path);
   runeName.textContent = `Найди руну ${targetRune.name}.`;
   updateScore();
-  const symbols = shuffle(runes);
+  const symbols = shuffle(runePool);
   balloons.forEach((balloon, index) => {
     balloon.popped = false;
     balloon.rune = symbols[index];
@@ -437,9 +454,9 @@ function frame(now) {
     rotate((Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"))) * dt * 1.8,
       (Number(keys.has("ArrowUp")) - Number(keys.has("ArrowDown"))) * dt * 1.8);
   }
+  if (time >= nextRoundAt) startRuneRound();
   balloons.forEach(placeBalloon);
   advanceDarts(dt);
-  if (time >= nextRoundAt) startRuneRound();
 
   const axes = cameraAxes();
   drawArena(axes);
