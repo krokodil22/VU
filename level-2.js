@@ -3,6 +3,49 @@ if (/^[1-5]$/.test(grade)) {
   document.querySelector(".level-home").href = `index.html?grade=${grade}`;
 }
 
+const puzzles = [...document.querySelectorAll(".puzzle")];
+const completion = document.querySelector(".level-complete");
+const nextLevel = completion.querySelector(".next-level");
+const nextStatus = completion.querySelector(".next-status");
+
+nextLevel.addEventListener("click", () => {
+  nextStatus.textContent = "Следующий уровень пока недоступен.";
+});
+
+function launchConfetti() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+  const layer = document.createElement("div");
+  layer.className = "confetti";
+  layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+
+  const colors = ["#ff59b5", "#28dffa", "#9b34e8", "#9ee900", "#ffc419"];
+  const animations = Array.from({ length: 64 }, (_, i) => {
+    const piece = document.createElement("span");
+    piece.style.left = `${Math.random() * 100}%`;
+    piece.style.backgroundColor = colors[i % colors.length];
+    layer.append(piece);
+    return piece.animate([
+      { transform: "translateY(0) rotate(0)", opacity: 1 },
+      { transform: `translate(${(Math.random() - .5) * 30}vw, 105vh) rotate(${360 + Math.random() * 720}deg)`, opacity: .2 },
+    ], { duration: 1300 + Math.random() * 900, delay: Math.random() * 360 });
+  });
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(() => layer.remove());
+}
+
+function updateCompletion() {
+  const allSolved = puzzles.every((puzzle) => puzzle.hasAttribute("data-solved"));
+  if (allSolved === !completion.hidden) return;
+  completion.hidden = !allSolved;
+  if (allSolved) {
+    nextLevel.focus();
+    launchConfetti();
+  } else {
+    nextStatus.textContent = "";
+  }
+}
+
 function shuffle(items) {
   const result = [...items];
   for (let i = result.length - 1; i > 0; i--) {
@@ -34,6 +77,8 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
     status.textContent = complete
       ? completeMessage
       : ordered.every(Boolean) ? "Проверь порядок кусочков." : "";
+    puzzle.toggleAttribute("data-solved", complete);
+    updateCompletion();
     return true;
   }
 

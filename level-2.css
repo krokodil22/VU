@@ -35,11 +35,6 @@
   color-scheme: light;
 }
 
-.level-panel h1, .level-panel h2, .level-hint { margin: 0; }
-.level-panel h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.1; }
-.level-panel h2 { margin-bottom: 10px; font-size: clamp(19px, 2vw, 26px); }
-.level-hint { margin-top: 8px; color: #523968; }
-
 .puzzle { max-width: 970px; margin: 22px auto 0; }
 .picture-layout { display: grid; grid-template-columns: 1.28fr 1fr; gap: clamp(12px, 3vw, 42px); align-items: start; }
 .board, .tray { min-width: 0; }
@@ -119,6 +114,34 @@
 }
 .puzzle-status { min-height: 1.4em; margin: 7px 0 0; color: #5e168b; font-weight: 800; }
 .piece.drag-ghost { position: fixed; inset: 0 auto auto 0; z-index: 10; pointer-events: none; cursor: grabbing; }
+
+.level-complete { margin: 18px auto 0; text-align: center; }
+.level-complete h1 { margin: 0 0 14px; font-size: clamp(24px, 4vw, 36px); line-height: 1.15; }
+.next-level {
+  min-height: 48px;
+  padding: 8px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: #7600c9;
+  color: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.next-level:hover { background: #6500ac; }
+.next-level:focus-visible { outline: 3px solid #7600c9; outline-offset: 4px; }
+.next-status { margin: 8px 0 0; color: #523968; }
+.next-status:empty { margin: 0; }
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti span { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; }
 
 @media (max-width: 700px) {
   .level-panel { width: 100%; padding: clamp(14px, 4vw, 28px); }
