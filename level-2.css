@@ -48,21 +48,6 @@
   pointer-events: none;
 }
 
-.throw-button {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  min-height: 44px;
-  padding: 8px 14px;
-  border: 1px solid #ffffff80;
-  border-radius: 999px;
-  background: #5810a9;
-  color: white;
-  font: inherit;
-  font-weight: 800;
-  cursor: pointer;
-}
-
 .balloon-result {
   position: absolute;
   inset: 0;
@@ -73,7 +58,7 @@
 
 .balloon-result:not([hidden]) { display: grid; place-items: center; }
 .balloon-result p { margin: 20px; font-size: clamp(24px, 4.5vw, 46px); font-weight: 900; }
-.balloon-stage:has(.balloon-result:not([hidden])) :is(.aim, .throw-button) { visibility: hidden; }
+.balloon-stage:has(.balloon-result:not([hidden])) .aim { visibility: hidden; }
 
 .balloon-controls { display: none; margin: 10px 0 0; color: #533569; font-size: clamp(13px, 2vw, 16px); }
 

@@ -2,8 +2,8 @@ const canvas = document.querySelector(".balloon-stage canvas");
 const ctx = canvas.getContext("2d");
 const scoreLabel = document.querySelector(".balloon-score");
 const result = document.querySelector(".balloon-result");
-const throwButton = document.querySelector(".throw-button");
 const near = 0.2;
+const throwCooldown = 1500;
 
 const grade = new URLSearchParams(location.search).get("grade");
 if (/^[1-5]$/.test(grade)) {
@@ -37,7 +37,7 @@ let look = null;
 let score = 0;
 let time = 0;
 let lastFrame = 0;
-let lastThrow = -1;
+let lastThrow = -Infinity;
 let completedAt = Infinity;
 let width = 0;
 let height = 0;
@@ -83,33 +83,56 @@ function stopLooking() {
   if (!look) return;
   const { id } = look;
   look = null;
-  if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+  if (id !== null && canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
+}
+
+function moveLook(event) {
+  rotate((event.clientX - look.x) * .006, (look.y - event.clientY) * .006);
+  look.x = event.clientX;
+  look.y = event.clientY;
 }
 
 canvas.addEventListener("contextmenu", (event) => event.preventDefault());
-canvas.addEventListener("pointerdown", (event) => {
-  if (score === goal || !event.isPrimary) return;
+// Mouse events report each button press, including a second button during a drag.
+canvas.addEventListener("mousedown", (event) => {
+  if (score === goal || (look && look.id !== null)) return;
   canvas.focus({ preventScroll: true });
-  if (event.pointerType === "touch" || event.button === 2) {
-    look = { id: event.pointerId, x: event.clientX, y: event.clientY };
-    canvas.setPointerCapture(event.pointerId);
+  if (event.button === 2) {
+    look = { id: null, x: event.clientX, y: event.clientY };
   } else if (event.button === 0) {
     throwDart();
   }
 });
 
-canvas.addEventListener("pointermove", (event) => {
-  if (look?.id !== event.pointerId) return;
-  if (event.pointerType !== "touch" && !(event.buttons & 2)) {
-    stopLooking();
-    return;
-  }
-  rotate((event.clientX - look.x) * .006, (look.y - event.clientY) * .006);
-  look.x = event.clientX;
-  look.y = event.clientY;
+window.addEventListener("mousemove", (event) => {
+  if (look?.id !== null) return;
+  if (event.buttons & 2) moveLook(event);
+  else stopLooking();
+});
+window.addEventListener("mouseup", (event) => {
+  if (look?.id === null && !(event.buttons & 2)) stopLooking();
 });
 
-for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+canvas.addEventListener("pointerdown", (event) => {
+  if (score === goal || look || !event.isPrimary || event.pointerType !== "touch") return;
+  event.preventDefault();
+  canvas.focus({ preventScroll: true });
+  look = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
+  canvas.setPointerCapture(event.pointerId);
+});
+canvas.addEventListener("pointermove", (event) => {
+  if (look?.id !== event.pointerId) return;
+  if (!look.moved && Math.hypot(event.clientX - look.x, event.clientY - look.y) < 6) return;
+  look.moved = true;
+  moveLook(event);
+});
+canvas.addEventListener("pointerup", (event) => {
+  if (look?.id !== event.pointerId) return;
+  const tapped = !look.moved && Math.hypot(event.clientX - look.x, event.clientY - look.y) < 6;
+  stopLooking();
+  if (tapped) throwDart();
+});
+for (const type of ["pointercancel", "lostpointercapture"]) {
   canvas.addEventListener(type, (event) => {
     if (look?.id === event.pointerId) stopLooking();
   });
@@ -127,11 +150,10 @@ canvas.addEventListener("keydown", (event) => {
 canvas.addEventListener("keyup", (event) => keys.delete(event.key));
 canvas.addEventListener("blur", () => keys.clear());
 window.addEventListener("blur", stopLooking);
-throwButton.addEventListener("click", throwDart);
-
 function throwDart() {
-  if (score === goal || time - lastThrow < .24) return;
-  lastThrow = time;
+  const now = performance.now();
+  if (score === goal || now - lastThrow < throwCooldown) return;
+  lastThrow = now;
   darts.push({ ...cameraAxes(), distance: 0 });
 }
 
