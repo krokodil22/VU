@@ -110,3 +110,7 @@
 @media (pointer: coarse) {
   .keyboard-label { display: block; }
 }
+
+@media (max-width: 700px) {
+  .toy-word { padding-inline: 4px; font-size: clamp(12px, 2.4vw, 15px); letter-spacing: .02em; }
+}

@@ -11,6 +11,7 @@ const rightJaw = stage.querySelector(".claw-right");
 const score = document.querySelector(".typing-score strong");
 const status = document.querySelector(".typing-status");
 const input = document.querySelector("#typing-input");
+const goal = 20;
 
 const grade = new URLSearchParams(location.search).get("grade");
 if (/^[1-5]$/.test(grade)) {
@@ -20,13 +21,15 @@ if (/^[1-5]$/.test(grade)) {
 const toyCatalog = [
   ["game", "game"],
   ["mouse", "mouse"],
-  ["cam", "cam"],
+  ["camera", "cam"],
   ["keys", "keyboard"],
+  ["phone", "phone"],
+  ["robot", "robot"],
   ["flash", "flash"],
   ["star", "star"],
-  ["orb", "pink"],
-  ["bean", "green"],
-  ["drop", "blue"],
+  ["computer", "computer"],
+  ["control", "control"],
+  ["speakers", "speakers"],
 ];
 const spareToys = toyCatalog.slice(6);
 const toys = toyCatalog.slice(0, 6).map((item, index) => {
@@ -84,7 +87,7 @@ function edgeMargin() {
 }
 
 function typeLetter(letter) {
-  if (!/^[a-z]$/.test(letter) || target?.gripAt) return;
+  if (caught === goal || !/^[a-z]$/.test(letter) || target?.gripAt) return;
 
   if (!target) {
     const margin = edgeMargin();
@@ -130,21 +133,26 @@ function advanceBelt(dt) {
       direction = -direction;
     }
   }
-  travel += direction * dt * .55;
+  travel += direction * dt * .275;
   belt.style.backgroundPositionX = `${travel * spacing}px`;
 }
 
 function finishCatch() {
   const { toy } = target;
   const word = toy.item[0];
+  // The first keystroke must select exactly one toy.
+  const busyInitials = new Set(toys.filter((other) => other !== toy).map((other) => other.item[0][0]));
   spareToys.push(toy.item);
-  setToy(toy, spareToys.shift());
+  const replacement = spareToys.findIndex(([name]) => !busyInitials.has(name[0]));
+  const [item] = spareToys.splice(replacement, 1);
+  setToy(toy, item);
   toy.element.classList.remove("is-target", "is-mistake");
   toy.element.hidden = true;
   toy.returnAt = time + .5;
   target = null;
   score.textContent = ++caught;
-  status.textContent = `Поймана игрушка ${word}. Всего поймано: ${caught}.`;
+  status.textContent = `Поймана игрушка ${word}. Поймано ${caught} из ${goal}.`;
+  if (caught === goal) showLevelCompletion();
 }
 
 function poseClaw(x, y, opening) {
@@ -219,7 +227,7 @@ function frame(now) {
     toy.element.classList.toggle("is-mistake", toy === target?.toy && time < target.mistakeUntil);
   }
   drawClaw(dt, toyY);
-  requestAnimationFrame(frame);
+  if (caught < goal) requestAnimationFrame(frame);
 }
 
 function resize() {
@@ -233,6 +241,7 @@ function resize() {
     const margin = edgeMargin();
     travel += (Math.max(margin, Math.min(x, width - margin)) - x) / spacing;
   }
+  if (caught === goal) frame(lastFrame);
 }
 
 resize();
