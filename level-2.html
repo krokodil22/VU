@@ -44,12 +44,17 @@
       <div class="balloon-stage">
         <canvas tabindex="0" aria-label="Игровая сцена" aria-describedby="balloon-controls"></canvas>
         <span class="aim" aria-hidden="true"></span>
+        <div class="rune-target" hidden>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path></path></svg>
+          <p class="rune-name sr-only" role="status"></p>
+          <p class="rune-feedback" role="status"></p>
+        </div>
         <div class="balloon-start">
           <button type="button">Начать</button>
           <p class="balloon-start-status" role="status"></p>
         </div>
         <div class="balloon-result" hidden>
-          <p role="status">Молодец! Первое задание пройдено!</p>
+          <p role="status">Молодец! Оба задания пройдены!</p>
         </div>
       </div>
       <p id="balloon-controls" class="balloon-controls">

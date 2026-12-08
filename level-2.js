@@ -5,6 +5,10 @@ const result = document.querySelector(".balloon-result");
 const startOverlay = document.querySelector(".balloon-start");
 const startButton = startOverlay.querySelector("button");
 const startStatus = startOverlay.querySelector(".balloon-start-status");
+const runeTarget = document.querySelector(".rune-target");
+const runeName = runeTarget.querySelector(".rune-name");
+const runePath = runeTarget.querySelector("path");
+const runeFeedback = runeTarget.querySelector(".rune-feedback");
 const near = 0.2;
 const throwCooldown = 1500;
 
@@ -32,6 +36,13 @@ const balloons = [
   colors: colors[index % colors.length], popped: false,
 }));
 const goal = balloons.length;
+const runes = [
+  ["Феху", "M 9 27 V 6 M 9 13 L 24 5 M 9 20 L 24 12"],
+  ["Уруз", "M 8 26 V 6 L 24 15 V 26"],
+  ["Турисаз", "M 10 27 V 5 M 10 10 L 24 16 L 10 22"],
+  ["Райдо", "M 9 27 V 5 L 24 11 L 9 16 L 24 27"],
+  ["Тейваз", "M 16 27 V 5 M 7 14 L 16 5 L 25 14"],
+].map(([name, path]) => ({ name, path, drawing: new Path2D(path) }));
 
 const darts = [];
 const bursts = [];
@@ -43,6 +54,9 @@ let time = 0;
 let lastFrame = 0;
 let lastThrow = -Infinity;
 let completedAt = Infinity;
+let nextRoundAt = Infinity;
+let runeOrder = [];
+let targetRune = null;
 let width = 0;
 let height = 0;
 let focal = 0;
@@ -121,7 +135,7 @@ startButton.addEventListener("click", async (event) => {
 
 document.addEventListener("pointerlockerror", showLockError);
 document.addEventListener("pointerlockchange", () => {
-  if (score === goal) return;
+  if (completedAt !== Infinity) return;
   if (document.pointerLockElement === canvas) {
     startPlaying();
   } else if (playing) {
@@ -141,13 +155,13 @@ canvas.addEventListener("mousedown", (event) => {
 });
 
 canvas.addEventListener("mousemove", (event) => {
-  if (playing && score < goal && document.pointerLockElement === canvas && (event.buttons & 2)) {
+  if (playing && completedAt === Infinity && document.pointerLockElement === canvas && (event.buttons & 2)) {
     rotate(event.movementX * .006, -event.movementY * .006);
   }
 });
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (!playing || score === goal || look || !event.isPrimary || event.pointerType !== "touch") return;
+  if (!playing || completedAt !== Infinity || look || !event.isPrimary || event.pointerType !== "touch") return;
   event.preventDefault();
   canvas.focus({ preventScroll: true });
   look = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
@@ -190,7 +204,7 @@ canvas.addEventListener("blur", () => keys.clear());
 window.addEventListener("blur", stopLooking);
 function throwDart() {
   const now = performance.now();
-  if (!playing || score === goal || now - lastThrow < throwCooldown) return;
+  if (!playing || nextRoundAt !== Infinity || completedAt !== Infinity || now - lastThrow < throwCooldown) return;
   lastThrow = now;
   darts.push({ ...cameraAxes(), distance: 0 });
 }
@@ -213,14 +227,56 @@ function dartImpact(balloon, start, end) {
   return dx * dx + dy * dy + dz * dz <= balloon.radius ** 2 ? along : Infinity;
 }
 
+function updateScore() {
+  scoreLabel.textContent = `${score} / ${goal}`;
+}
+
+function shuffle(items) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
+function startRuneRound() {
+  if (!targetRune) {
+    score = 0;
+    scoreLabel.setAttribute("aria-label", "Найдено подходящих рун");
+    runeTarget.hidden = false;
+  }
+  if (score === 0) runeOrder = shuffle(runes);
+  targetRune = runeOrder[score];
+  runePath.setAttribute("d", targetRune.path);
+  runeName.textContent = `Найди руну ${targetRune.name}.`;
+  updateScore();
+  const symbols = shuffle(runes);
+  balloons.forEach((balloon, index) => {
+    balloon.popped = false;
+    balloon.rune = symbols[index];
+  });
+  nextRoundAt = Infinity;
+}
+
 function pop(balloon) {
   balloon.popped = true;
-  score += 1;
-  scoreLabel.textContent = `${score} / ${goal}`;
   bursts.push({ x: balloon.x, y: balloon.y, z: balloon.z, color: balloon.colors[1], since: time });
-  if (score === goal) {
+
+  if (targetRune && balloon.rune !== targetRune) {
+    score = 0;
+    runeFeedback.textContent = "Не та руна. Начни заново.";
+  } else {
+    score += 1;
+    runeFeedback.textContent = "";
+  }
+  updateScore();
+
+  if (targetRune && score === goal) {
     stopLooking();
     completedAt = time + .55;
+  } else if (targetRune || score === goal) {
+    nextRoundAt = time + .55;
   }
 }
 
@@ -234,7 +290,7 @@ function advanceDarts(dt) {
     let hit = null;
     let closest = Infinity;
     for (const balloon of balloons) {
-      if (balloon.popped || score === goal) continue;
+      if (balloon.popped) continue;
       const impact = dartImpact(balloon, start, end);
       if (impact < closest) {
         closest = impact;
@@ -242,7 +298,11 @@ function advanceDarts(dt) {
       }
     }
     if (hit) pop(hit);
-    if (hit || dart.distance > 28 || score === goal) darts.splice(i, 1);
+    if (nextRoundAt !== Infinity || completedAt !== Infinity) {
+      darts.length = 0;
+      return;
+    }
+    if (hit || dart.distance > 28) darts.splice(i, 1);
   }
 }
 
@@ -314,6 +374,22 @@ function drawBalloon(balloon, point) {
   ctx.beginPath();
   ctx.ellipse(x - r * .35, y - r * .52, r * .13, r * .24, .68, 0, Math.PI * 2);
   ctx.fill();
+
+  if (balloon.rune) {
+    const size = r * 1.22;
+    ctx.save();
+    ctx.translate(x - size / 2, y - size / 2);
+    ctx.scale(size / 32, size / 32);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.strokeStyle = "#27143e";
+    ctx.lineWidth = 5;
+    ctx.stroke(balloon.rune.drawing);
+    ctx.strokeStyle = "#fff";
+    ctx.lineWidth = 2.6;
+    ctx.stroke(balloon.rune.drawing);
+    ctx.restore();
+  }
 }
 
 function drawDart(dart, axes) {
@@ -358,12 +434,13 @@ function frame(now) {
   lastFrame = now;
   time += dt;
 
-  if (score < goal) {
+  if (completedAt === Infinity) {
     rotate((Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"))) * dt * 1.8,
       (Number(keys.has("ArrowUp")) - Number(keys.has("ArrowDown"))) * dt * 1.8);
   }
   balloons.forEach(placeBalloon);
   advanceDarts(dt);
+  if (time >= nextRoundAt) startRuneRound();
 
   const axes = cameraAxes();
   drawArena(axes);
@@ -391,7 +468,7 @@ function resize() {
   canvas.width = Math.round(width * density);
   canvas.height = Math.round(height * density);
   ctx.setTransform(density, 0, 0, density, 0, 0);
-  if (score === goal && !result.hidden) {
+  if (!result.hidden) {
     const axes = cameraAxes();
     drawArena(axes);
     balloons.forEach((balloon) => {

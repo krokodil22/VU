@@ -48,6 +48,37 @@
   pointer-events: none;
 }
 
+.rune-target {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  max-width: calc(100% - 24px);
+  pointer-events: none;
+}
+.rune-target svg {
+  display: block;
+  width: clamp(46px, 7vw, 64px);
+  padding: 8px;
+  border: 1px solid #d8bbff;
+  border-radius: 14px;
+  background: #28104e;
+  fill: none;
+  stroke: white;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rune-feedback {
+  width: fit-content;
+  margin: 6px 0 0;
+  padding: 5px 9px;
+  border-radius: 8px;
+  background: #28104e;
+  color: #fff;
+  font-weight: 800;
+}
+.rune-feedback:empty { display: none; }
+
 :is(.balloon-start, .balloon-result) {
   position: absolute;
   inset: 0;
