@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7600c9">
+  <title>Тетрика — выбор класса</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="menu.js" defer></script>
+</head>
+<body>
+  <main class="menu">
+    <div class="scenery" aria-hidden="true">
+      <div class="ribbon ribbon-left"></div>
+      <div class="ribbon ribbon-bottom"></div>
+      <div class="ribbon ribbon-right"></div>
+      <img class="prop game" src="assets/game.webp" alt="">
+      <img class="prop camera" src="assets/cam.webp" alt="">
+      <img class="prop mouse" src="assets/mouse.webp" alt="">
+      <img class="prop keyboard" src="assets/keyboard.webp" alt="">
+      <img class="prop flash" src="assets/flash.webp" alt="">
+      <img class="prop green" src="assets/green.webp" alt="">
+      <img class="prop blue" src="assets/blue.webp" alt="">
+      <img class="prop star" src="assets/star.webp" alt="">
+      <img class="prop pink-left" src="assets/pink.webp" alt="">
+      <img class="prop pink-right" src="assets/pink.webp" alt="">
+    </div>
+
+    <img class="logo" src="assets/logo_full.svg" width="312" height="44" alt="Тетрика — проект VK">
+
+    <form class="controls" method="get">
+      <fieldset class="grades">
+        <legend class="sr-only">Выберите класс</legend>
+        <label><input type="radio" name="grade" value="1" required><span class="pill">1 класс</span></label>
+        <label><input type="radio" name="grade" value="2"><span class="pill">2 класс</span></label>
+        <label><input type="radio" name="grade" value="3"><span class="pill">3 класс</span></label>
+        <label><input type="radio" name="grade" value="4"><span class="pill">4 класс</span></label>
+        <label><input type="radio" name="grade" value="5"><span class="pill">5 класс</span></label>
+      </fieldset>
+      <button class="pill start" type="submit" disabled>Начать</button>
+    </form>
+  </main>
+</body>
+</html>
