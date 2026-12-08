@@ -12,13 +12,18 @@ nextLevel.addEventListener("click", () => {
   nextStatus.textContent = "Следующий уровень пока недоступен.";
 });
 
+completion.addEventListener("close", () => {
+  nextStatus.textContent = "";
+  completion.querySelector(".confetti")?.remove();
+});
+
 function launchConfetti() {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   const layer = document.createElement("div");
   layer.className = "confetti";
   layer.setAttribute("aria-hidden", "true");
-  document.body.append(layer);
+  completion.append(layer);
 
   const colors = ["#ff59b5", "#28dffa", "#9b34e8", "#9ee900", "#ffc419"];
   const animations = Array.from({ length: 64 }, (_, i) => {
@@ -36,14 +41,9 @@ function launchConfetti() {
 
 function updateCompletion() {
   const allSolved = puzzles.every((puzzle) => puzzle.hasAttribute("data-solved"));
-  if (allSolved === !completion.hidden) return;
-  completion.hidden = !allSolved;
-  if (allSolved) {
-    nextLevel.focus();
-    launchConfetti();
-  } else {
-    nextStatus.textContent = "";
-  }
+  if (!allSolved || completion.open) return;
+  completion.showModal();
+  launchConfetti();
 }
 
 function shuffle(items) {

@@ -51,12 +51,13 @@
         <p class="puzzle-status" role="status"></p>
       </section>
 
-      <div class="level-complete" hidden>
-        <h1>Молодец! Ты справился!</h1>
-        <button class="next-level" type="button">Идем дальше!</button>
-        <p class="next-status" role="status"></p>
-      </div>
     </div>
   </main>
+
+  <dialog class="level-complete" aria-labelledby="completion-title">
+    <h1 id="completion-title">Молодец! Ты справился!</h1>
+    <button class="next-level" type="button">Идем дальше!</button>
+    <p class="next-status" role="status"></p>
+  </dialog>
 </body>
 </html>

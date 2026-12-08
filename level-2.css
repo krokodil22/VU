@@ -50,9 +50,10 @@
 .picture-puzzle .tray {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(4px, 1vw, 14px);
+  gap: clamp(8px, 1.25vw, 18px);
 }
 .picture-puzzle .tray .cell { aspect-ratio: 1.35; }
+.picture-puzzle .tray .piece { position: absolute; inset: 0; }
 
 .cell, .piece {
   min-width: 0;
@@ -82,7 +83,8 @@
   object-fit: contain;
   pointer-events: none;
 }
-.picture-puzzle .board .piece img { position: absolute; inset: 0; object-fit: fill; }
+.picture-puzzle .piece img { position: absolute; inset: 0; }
+.picture-puzzle .board .piece img { object-fit: fill; }
 .tray .piece img { border-radius: 6px; }
 .cell.is-over { z-index: 1; outline: 3px solid #8d25d5; outline-offset: -3px; }
 .cell.is-over { background: #ecd8ff; }
@@ -115,7 +117,20 @@
 .puzzle-status { min-height: 1.4em; margin: 7px 0 0; color: #5e168b; font-weight: 800; }
 .piece.drag-ghost { position: fixed; inset: 0 auto auto 0; z-index: 10; pointer-events: none; cursor: grabbing; }
 
-.level-complete { margin: 18px auto 0; text-align: center; }
+.level-complete {
+  width: min(480px, calc(100% - 32px));
+  margin: auto;
+  padding: clamp(24px, 6vw, 48px);
+  overflow: visible;
+  border: 0;
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: 0 20px 70px #21003a59;
+  color: #25143b;
+  color-scheme: light;
+  text-align: center;
+}
+.level-complete::backdrop { background: rgb(24 3 39 / 72%); }
 .level-complete h1 { margin: 0 0 14px; font-size: clamp(24px, 4vw, 36px); line-height: 1.15; }
 .next-level {
   min-height: 48px;
