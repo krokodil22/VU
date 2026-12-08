@@ -245,15 +245,13 @@ body { margin: 0; }
   }
 
   .scenery { top: max(258px, calc(100% - 76vw)); }
+  .camera, .green, .pink-left { display: none; }
   .game { --left: -39; --top: 3; --width: 36; }
-  .camera { --left: -32; --top: 30; --width: 20; }
   .mouse { --left: -26; --top: 31; --width: 31; }
   .keyboard { --left: -3; --top: 27; --width: 44; }
   .flash { --left: 17; --top: 2; --width: 14; }
-  .green { --left: -12; --top: 19; }
   .blue { --left: 12; --top: 18; }
   .star { --left: -2; --top: 26; }
-  .pink-left { --left: -16; --top: 32; }
   .pink-right { --left: 25; --top: 29; }
   .ribbon-left { top: 8%; }
   .ribbon-bottom { left: 8%; top: 28%; }
