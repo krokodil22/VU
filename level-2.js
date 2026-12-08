@@ -58,7 +58,7 @@ function shuffle(items) {
   return result;
 }
 
-function setupPuzzle(puzzle, pieces, completeMessage) {
+function setupPuzzle(puzzle, pieces, completeMessage, solutions = [pieces]) {
   const board = puzzle.querySelector(".board");
   const tray = puzzle.querySelector(".tray");
   const compactTray = puzzle.classList.contains("word-puzzle");
@@ -76,7 +76,7 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
     if (compactTray && source.parentElement === tray && !occupant) tray.append(source);
 
     const ordered = [...board.children].map((cell) => cell.querySelector(".piece"));
-    const complete = ordered.every((item, index) => item === pieces[index]);
+    const complete = solutions.some((solution) => ordered.every((item, index) => item === solution[index]));
     status.textContent = complete
       ? completeMessage
       : ordered.every(Boolean) ? "Проверь порядок кусочков." : "";
@@ -184,5 +184,9 @@ const picturePieces = Array.from({ length: 9 }, (_, index) => {
 });
 
 const wordPieces = ["С", "настоящим", "другом", "все", "возможно"].map(makePiece);
+const [s, real, friend, all, possible] = wordPieces;
 setupPuzzle(document.querySelector(".picture-puzzle"), picturePieces, "Картинка собрана!");
-setupPuzzle(document.querySelector(".word-puzzle"), wordPieces, "Фраза собрана!");
+setupPuzzle(document.querySelector(".word-puzzle"), wordPieces, "Фраза собрана!", [
+  wordPieces,
+  [s, real, friend, possible, all],
+]);
