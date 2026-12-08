@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="level.css">
   <link rel="stylesheet" href="level-2.css">
+  <script src="level-completion.js" defer></script>
   <script src="level-2.js" defer></script>
 </head>
 <body>
@@ -53,14 +54,17 @@
           <button type="button">Начать</button>
           <p class="balloon-start-status" role="status"></p>
         </div>
-        <div class="balloon-result" hidden>
-          <p role="status">Молодец! Оба задания пройдены!</p>
-        </div>
       </div>
       <p id="balloon-controls" class="balloon-controls">
         Проведи пальцем, чтобы повернуть камеру. Коснись сцены, чтобы бросить дротик.
       </p>
     </section>
   </main>
+
+  <dialog class="level-complete" aria-labelledby="completion-title">
+    <h1 id="completion-title">Молодец! Ты справился!</h1>
+    <button class="next-level" type="button">Идем дальше!</button>
+    <p class="next-status" role="status"></p>
+  </dialog>
 </body>
 </html>

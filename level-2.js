@@ -1,7 +1,6 @@
 const canvas = document.querySelector(".balloon-stage canvas");
 const ctx = canvas.getContext("2d");
 const scoreLabel = document.querySelector(".balloon-score");
-const result = document.querySelector(".balloon-result");
 const startOverlay = document.querySelector(".balloon-start");
 const startButton = startOverlay.querySelector("button");
 const startStatus = startOverlay.querySelector(".balloon-start-status");
@@ -453,8 +452,10 @@ function frame(now) {
   drawBursts(axes);
 
   if (time >= completedAt) {
-    result.hidden = false;
+    playing = false;
+    canvas.parentElement.classList.add("is-complete");
     if (document.pointerLockElement === canvas) document.exitPointerLock();
+    showLevelCompletion();
     return;
   }
   requestAnimationFrame(frame);
@@ -468,7 +469,7 @@ function resize() {
   canvas.width = Math.round(width * density);
   canvas.height = Math.round(height * density);
   ctx.setTransform(density, 0, 0, density, 0, 0);
-  if (!result.hidden) {
+  if (time >= completedAt) {
     const axes = cameraAxes();
     drawArena(axes);
     balloons.forEach((balloon) => {

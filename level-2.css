@@ -79,7 +79,7 @@
 }
 .rune-feedback:empty { display: none; }
 
-:is(.balloon-start, .balloon-result) {
+.balloon-start {
   position: absolute;
   inset: 0;
   background: #140626ce;
@@ -87,7 +87,7 @@
   text-align: center;
 }
 
-:is(.balloon-start, .balloon-result):not([hidden]) { display: grid; place-content: center; justify-items: center; }
+.balloon-start:not([hidden]) { display: grid; place-content: center; justify-items: center; }
 .balloon-start button {
   min-height: 52px;
   padding: 10px 32px;
@@ -104,8 +104,7 @@
 .balloon-start button:focus-visible { outline: 3px solid #cba2ff; outline-offset: 4px; }
 .balloon-start-status { max-width: 28ch; margin: 12px; }
 .balloon-start-status:empty { display: none; }
-.balloon-result p { margin: 20px; font-size: clamp(24px, 4.5vw, 46px); font-weight: 900; }
-.balloon-stage:has(:is(.balloon-start, .balloon-result):not([hidden])) .aim { visibility: hidden; }
+.balloon-stage:is(.is-complete, :has(.balloon-start:not([hidden]))) .aim { visibility: hidden; }
 
 .balloon-controls { display: none; margin: 10px 0 0; color: #533569; font-size: clamp(13px, 2vw, 16px); }
 
