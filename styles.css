@@ -37,32 +37,20 @@ body { margin: 0; }
 
 .ribbon {
   position: absolute;
-  border: calc(9 * var(--unit)) solid #8316d1;
-  border-radius: 50%;
+  bottom: 0;
+  fill: none;
+  stroke: #8316d1;
+  stroke-width: 78;
 }
 
 .ribbon-left {
-  width: calc(39 * var(--unit));
-  height: calc(55 * var(--unit));
-  left: calc(-13 * var(--unit));
-  top: calc(11 * var(--unit));
-  transform: rotate(-27deg);
-}
-
-.ribbon-bottom {
-  width: calc(71 * var(--unit));
-  height: calc(54 * var(--unit));
-  left: calc(32 * var(--unit));
-  top: calc(21.4 * var(--unit));
-  transform: rotate(-14deg);
+  left: 0;
+  width: calc(40.7 * var(--unit));
 }
 
 .ribbon-right {
-  width: calc(71 * var(--unit));
-  height: calc(55 * var(--unit));
-  left: calc(61 * var(--unit));
-  top: calc(8.3 * var(--unit));
-  transform: rotate(-13deg);
+  right: 0;
+  width: calc(67.4 * var(--unit));
 }
 
 .logo {
@@ -253,9 +241,8 @@ body { margin: 0; }
   .blue { --left: 12; --top: 18; }
   .star { --left: -6; --top: 26; }
   .pink-right { --left: 25; --top: 29; }
-  .ribbon-left { top: 8%; }
-  .ribbon-bottom { left: 8%; top: 28%; }
-  .ribbon-right { left: 42%; top: 3%; }
+  .ribbon-left { width: 44%; }
+  .ribbon-right { width: 71%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
