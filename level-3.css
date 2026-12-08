@@ -59,6 +59,28 @@
 .claw-sleeve { stroke: url(#metal); stroke-width: 15px; stroke-linecap: round; }
 .claw-jaw { fill: none; stroke: url(#metal); stroke-width: 7px; stroke-linecap: round; stroke-linejoin: round; }
 
+.typing-start:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #15082699;
+}
+.typing-start button {
+  min-height: 52px;
+  padding: 10px 32px;
+  border: 0;
+  border-radius: 999px;
+  background: white;
+  color: #3b0b64;
+  font: inherit;
+  font-size: clamp(20px, 3vw, 26px);
+  font-weight: 800;
+  cursor: pointer;
+}
+.typing-start button:hover { background: #f2e4ff; }
+.typing-start button:focus-visible { outline: 3px solid #cba2ff; outline-offset: 4px; }
+
 .typing-toy {
   position: absolute;
   width: var(--toy-size);

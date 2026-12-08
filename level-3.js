@@ -11,6 +11,7 @@ const rightJaw = stage.querySelector(".claw-right");
 const score = document.querySelector(".typing-score strong");
 const status = document.querySelector(".typing-status");
 const input = document.querySelector("#typing-input");
+const startOverlay = stage.querySelector(".typing-start");
 const goal = 20;
 
 const grade = new URLSearchParams(location.search).get("grade");
@@ -31,13 +32,16 @@ const toyCatalog = [
   ["control", "control"],
   ["speakers", "speakers"],
 ];
-const spareToys = toyCatalog.slice(6);
-const toys = toyCatalog.slice(0, 6).map((item, index) => {
+const spareToys = [...toyCatalog];
+const toys = [];
+
+function addToy(item) {
   const element = document.createElement("div");
   element.className = "typing-toy";
   const image = document.createElement("img");
   image.alt = "";
   image.draggable = false;
+  image.src = `assets/${item[1]}.webp`;
   const word = document.createElement("span");
   word.className = "toy-word";
   word.lang = "en";
@@ -47,29 +51,25 @@ const toys = toyCatalog.slice(0, 6).map((item, index) => {
   word.append(typed, remaining);
   element.append(image, word);
   toyRack.append(element);
-  const toy = { slot: index + .95, element, image, typed, remaining, item: null, returnAt: 0 };
-  setToy(toy, item);
-  return toy;
-});
+  const toy = { slot: -travel, element, typed, remaining, item };
+  paintWord(toy, 0);
+  toys.push(toy);
+}
 
 let width = 0;
 let height = 0;
 let spacing = 0;
-let cycle = 0;
+let speed = 0;
 let toySize = 0;
 let time = 0;
 let lastFrame = 0;
 let travel = 0;
+let nextEntry = 0;
 let direction = 1;
 let extension = .14;
 let caught = 0;
 let target = null;
-
-function setToy(toy, item) {
-  toy.item = item;
-  toy.image.src = `assets/${item[1]}.webp`;
-  paintWord(toy, 0);
-}
+let started = false;
 
 function paintWord(toy, length) {
   const [word] = toy.item;
@@ -78,8 +78,7 @@ function paintWord(toy, length) {
 }
 
 function beltX(toy) {
-  const position = toy.slot + travel;
-  return (((position % cycle) + cycle) % cycle - .5) * spacing;
+  return (toy.slot + travel - .5) * spacing;
 }
 
 function edgeMargin() {
@@ -87,11 +86,11 @@ function edgeMargin() {
 }
 
 function typeLetter(letter) {
-  if (caught === goal || !/^[a-z]$/.test(letter) || target?.gripAt) return;
+  if (!started || caught === goal || !/^[a-z]$/.test(letter) || target?.gripAt) return;
 
   if (!target) {
     const margin = edgeMargin();
-    const toy = toys.find((item) => !item.returnAt && item.item[0].startsWith(letter)
+    const toy = toys.find((item) => item.item[0].startsWith(letter)
       && beltX(item) >= margin && beltX(item) <= width - margin);
     if (!toy) return;
     target = { toy, length: 0, gripAt: 0, liftAt: 0, mistakeUntil: 0 };
@@ -111,6 +110,11 @@ function typeLetter(letter) {
   paintWord(target.toy, target.length);
   if (target.length === word.length) target.gripAt = time + .24;
 }
+
+startOverlay.querySelector("button").addEventListener("click", () => {
+  started = true;
+  startOverlay.hidden = true;
+});
 
 document.addEventListener("keydown", (event) => {
   if (event.repeat || event.isComposing || event.ctrlKey || event.altKey || event.metaKey || event.target === input) return;
@@ -132,23 +136,37 @@ function advanceBelt(dt) {
     if ((direction > 0 && x >= width - margin) || (direction < 0 && x <= margin)) {
       direction = -direction;
     }
+  } else {
+    direction = 1;
   }
-  travel += direction * dt * .275;
+  travel += direction * dt * speed / spacing;
   belt.style.backgroundPositionX = `${travel * spacing}px`;
+
+  if (direction < 0) return;
+  for (const toy of [...toys]) {
+    if (toy !== target?.toy && beltX(toy) >= width + spacing / 2) removeToy(toy);
+  }
+  if (travel < nextEntry) return;
+
+  // Keep selection by the first keystroke unambiguous.
+  const busyInitials = new Set(toys.map(({ item: [word] }) => word[0]));
+  const index = spareToys.findIndex(([word]) => !busyInitials.has(word[0]));
+  if (index === -1) return;
+  const [item] = spareToys.splice(index, 1);
+  addToy(item);
+  nextEntry = travel + 1;
+}
+
+function removeToy(toy) {
+  toy.element.remove();
+  toys.splice(toys.indexOf(toy), 1);
+  spareToys.push(toy.item);
 }
 
 function finishCatch() {
   const { toy } = target;
   const word = toy.item[0];
-  // The first keystroke must select exactly one toy.
-  const busyInitials = new Set(toys.filter((other) => other !== toy).map((other) => other.item[0][0]));
-  spareToys.push(toy.item);
-  const replacement = spareToys.findIndex(([name]) => !busyInitials.has(name[0]));
-  const [item] = spareToys.splice(replacement, 1);
-  setToy(toy, item);
-  toy.element.classList.remove("is-target", "is-mistake");
-  toy.element.hidden = true;
-  toy.returnAt = time + .5;
+  removeToy(toy);
   target = null;
   score.textContent = ++caught;
   status.textContent = `Поймана игрушка ${word}. Поймано ${caught} из ${goal}.`;
@@ -212,16 +230,12 @@ function drawClaw(dt, toyY) {
 }
 
 function frame(now) {
-  const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 0;
+  const dt = started && caught < goal && lastFrame ? Math.min((now - lastFrame) / 1000, .05) : 0;
   lastFrame = now;
   time += dt;
   const toyY = height * .72;
-  advanceBelt(dt);
+  if (dt) advanceBelt(dt);
   for (const toy of toys) {
-    if (toy.returnAt && time >= toy.returnAt) {
-      toy.returnAt = 0;
-      toy.element.hidden = false;
-    }
     if (toy === target?.toy && target.liftAt) continue;
     toy.element.style.transform = `translate(${beltX(toy)}px, ${toyY}px)`;
     toy.element.classList.toggle("is-mistake", toy === target?.toy && time < target.mistakeUntil);
@@ -233,8 +247,8 @@ function frame(now) {
 function resize() {
   width = stage.clientWidth;
   height = stage.clientHeight;
-  spacing = Math.max(70, width / 6.4);
-  cycle = Math.max(toys.length, width / spacing + 1);
+  spacing = Math.max(74, width / 7);
+  speed = Math.max(70, width / 6.4) * .275;
   toySize = Math.min(142, Math.max(76, innerWidth * .13));
   if (target && !target.liftAt) {
     const x = beltX(target.toy);
