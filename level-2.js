@@ -3,7 +3,6 @@ const ctx = canvas.getContext("2d");
 const scoreLabel = document.querySelector(".balloon-score");
 const result = document.querySelector(".balloon-result");
 const throwButton = document.querySelector(".throw-button");
-const goal = 5;
 const near = 0.2;
 
 const grade = new URLSearchParams(location.search).get("grade");
@@ -20,13 +19,16 @@ const colors = [
   ["#fff1a2", "#ffc840", "#ba6300"],
 ];
 const balloons = [
-  [0, 0, 7], [.55, 1.3, 8], [-.62, -.8, 7.5], [1.33, .6, 7],
-  [-1.45, 1.7, 9], [2.05, -1, 8], [-2.25, .1, 7], [2.85, 1.4, 8],
-  [-2.95, -1.3, 9],
+  [0, 0, 7],
+  [.34, 2.55, 8],
+  [-.38, -2.1, 7.5],
+  [2.05, -2.1, 8],
+  [-2.1, 3.1, 9],
 ].map(([angle, height, distance], index) => ({
   angle, height, distance, index, radius: 0.64 + index % 3 * .06,
   colors: colors[index % colors.length], popped: false,
 }));
+const goal = balloons.length;
 
 const darts = [];
 const bursts = [];
@@ -81,7 +83,6 @@ function stopLooking() {
   if (!look) return;
   const { id } = look;
   look = null;
-  canvas.classList.remove("is-looking");
   if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
 }
 
@@ -92,7 +93,6 @@ canvas.addEventListener("pointerdown", (event) => {
   if (event.pointerType === "touch" || event.button === 2) {
     look = { id: event.pointerId, x: event.clientX, y: event.clientY };
     canvas.setPointerCapture(event.pointerId);
-    canvas.classList.add("is-looking");
   } else if (event.button === 0) {
     throwDart();
   }
