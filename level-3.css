@@ -1,13 +1,9 @@
-.typing-header,
-.typing-footer {
+.typing-header {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  justify-content: flex-end;
+  margin-bottom: 12px;
 }
 
-.typing-header { margin-bottom: 12px; }
-.typing-header h1 { margin: 0; font-size: clamp(21px, 3vw, 34px); line-height: 1.15; }
 .typing-score {
   flex: none;
   margin: 0;
@@ -116,20 +112,21 @@
 .typing-toy.is-target.is-mistake .toy-word { border-color: #ff81ac; }
 .toy-typed { color: #aaf45e; }
 
-.typing-footer { margin-top: 10px; color: #533569; font-size: clamp(13px, 1.6vw, 16px); }
-.typing-footer p { margin: 0; }
 .keyboard-label {
   display: none;
   flex: none;
   padding: 8px 10px;
   border-radius: 8px;
   background: #ede0fb;
+  color: #533569;
+  font-size: clamp(13px, 1.6vw, 16px);
   font-weight: 800;
   cursor: text;
 }
 .typing-footer:focus-within .keyboard-label { outline: 2px solid #7600c9; outline-offset: 2px; }
 
 @media (pointer: coarse) {
+  .typing-footer { display: flex; justify-content: flex-end; margin-top: 10px; }
   .keyboard-label { display: block; }
 }
 
