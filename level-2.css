@@ -25,7 +25,7 @@
 .level-home:focus-visible { outline: 3px solid white; outline-offset: 6px; }
 
 .level-panel {
-  width: min(100%, 86vw, 1120px);
+  width: min(100%, 95vw, 1400px, max(800px, 205svh));
   margin-top: clamp(16px, 2vw, 36px);
   padding: clamp(12px, 1.8vw, 28px);
   border-radius: clamp(20px, 1.6vw, 30px);
@@ -37,7 +37,7 @@
 .word-puzzle { margin-top: 10px; }
 .picture-layout {
   display: grid;
-  grid-template-columns: 1fr 1.3fr 1.25fr;
+  grid-template-columns: .55fr 1.3fr 1.25fr;
   gap: clamp(10px, 1.8vw, 24px);
   align-items: start;
 }
@@ -102,7 +102,7 @@
 
 .word-puzzle :is(.board, .tray) { display: flex; flex-wrap: wrap; gap: 8px; }
 .word-puzzle .tray {
-  min-height: 54px;
+  min-height: clamp(54px, 5.2vw, 70px);
   margin-top: 9px;
   padding: 6px;
   border-radius: 12px;
@@ -110,8 +110,8 @@
 }
 .word-puzzle .tray.is-over { outline: 2px solid #8d25d5; outline-offset: -2px; }
 .word-puzzle .cell {
-  flex: 1 0 92px;
-  min-height: 42px;
+  flex: 1 0 clamp(92px, 9.4vw, 128px);
+  min-height: clamp(42px, 4.3vw, 58px);
 }
 .word-puzzle .tray .cell { flex-grow: 0; }
 .word-puzzle .tray .cell:empty { display: none; }
@@ -131,6 +131,7 @@
   border-radius: 9px;
   background: #ead7ff;
   padding: 0 4px;
+  font-size: clamp(16px, 1.65vw, 22px);
   font-weight: 800;
 }
 .puzzle-status { min-height: 1.4em; margin: 7px 0 0; color: #5e168b; font-weight: 800; }
@@ -178,9 +179,10 @@
 .confetti span { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; }
 
 @media (max-width: 700px) {
+  .level { padding-inline: 12px; }
   .level-panel { width: 100%; }
   .picture-layout { grid-template-columns: 1.15fr 1fr; }
-  .puzzle-reference { grid-column: 1 / -1; width: min(40%, 170px); justify-self: center; }
+  .puzzle-reference { grid-column: 1 / -1; width: min(34%, 145px); justify-self: center; }
   .level .ribbon-left { width: 57%; }
   .level .ribbon-right { width: 83%; }
   .level .game { --left: -41; --top: 3; --width: 22; }
