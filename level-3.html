@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#7600c9">
+  <title>Тетрика — автомат с игрушками</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="level.css">
+  <link rel="stylesheet" href="level-3.css">
+  <script src="level-3.js" defer></script>
+</head>
+<body>
+  <main class="menu level">
+    <div class="scenery" aria-hidden="true">
+      <svg class="ribbon ribbon-left" viewBox="0 0 350 484">
+        <path d="M -52 183 C 19 87 89 160 142 220 C 229 319 187 430 112 481 C 44 527 -15 450 17 365 C 53 272 142 242 212 291 C 274 334 303 407 308 539"/>
+      </svg>
+      <svg class="ribbon ribbon-right" viewBox="0 0 580 484">
+        <path d="M 77 541 C -9 433 44 330 150 269 C 258 207 352 203 435 245 C 560 307 628 452 560 509 C 498 562 388 496 330 414 C 271 331 302 236 377 176 C 448 120 518 102 625 109"/>
+      </svg>
+      <img class="prop game" src="assets/game.webp" alt="">
+      <img class="prop camera" src="assets/cam.webp" alt="">
+      <img class="prop mouse" src="assets/mouse.webp" alt="">
+      <img class="prop keyboard" src="assets/keyboard.webp" alt="">
+      <img class="prop flash" src="assets/flash.webp" alt="">
+      <img class="prop green" src="assets/green.webp" alt="">
+      <img class="prop blue" src="assets/blue.webp" alt="">
+      <img class="prop star" src="assets/star.webp" alt="">
+      <img class="prop pink-left" src="assets/pink.webp" alt="">
+      <img class="prop blue blue-bottom" src="assets/blue.webp" alt="">
+      <img class="prop green green-bottom" src="assets/green.webp" alt="">
+      <img class="prop pink-right" src="assets/pink.webp" alt="">
+    </div>
+
+    <a class="level-home" href="index.html" aria-label="Вернуться в главное меню">
+      <img class="logo" src="assets/logo_full.svg" width="312" height="44" alt="Тетрика — проект VK">
+    </a>
+
+    <section class="level-panel typing-level" aria-labelledby="typing-title">
+      <header class="typing-header">
+        <h1 id="typing-title">Поймай игрушки</h1>
+        <p class="typing-score">Поймано <strong>0</strong></p>
+      </header>
+
+      <div class="typing-stage" role="region" aria-label="Автомат с игрушками">
+        <div class="conveyor" aria-hidden="true"></div>
+        <div class="toys" aria-hidden="true"></div>
+        <svg class="claw" aria-hidden="true">
+          <defs>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#7156ad"/>
+              <stop offset=".42" stop-color="#e4e0ff"/>
+              <stop offset=".7" stop-color="#ae9bde"/>
+              <stop offset="1" stop-color="#7453b2"/>
+            </linearGradient>
+          </defs>
+          <g class="claw-arm">
+            <line class="claw-shaft" x1="0" x2="0" y1="0" y2="0"/>
+            <line class="claw-sleeve" x1="0" x2="0" y1="0" y2="0"/>
+            <g class="claw-head">
+              <path class="claw-jaw claw-left"/>
+              <path class="claw-jaw claw-right"/>
+              <rect x="-16" y="-11" width="32" height="21" rx="8" fill="url(#metal)" stroke="#443073" stroke-width="2"/>
+              <circle cy="-1" r="5" fill="#6cf3ff"/>
+            </g>
+          </g>
+          <g class="claw-mount">
+            <rect x="-24" y="-12" width="48" height="24" rx="7" fill="url(#metal)" stroke="#443073" stroke-width="2"/>
+            <circle cx="-12" r="3" fill="#5c398d"/>
+            <circle cx="12" r="3" fill="#5c398d"/>
+          </g>
+        </svg>
+      </div>
+
+      <div class="typing-footer">
+        <p id="typing-help">Напечатай английское название игрушки, чтобы поймать её.</p>
+        <label class="keyboard-label" for="typing-input">Клавиатура</label>
+        <input id="typing-input" class="sr-only" type="text" lang="en" inputmode="text"
+          autocapitalize="none" autocomplete="off" spellcheck="false" aria-describedby="typing-help">
+      </div>
+      <p class="typing-status sr-only" role="status"></p>
+    </section>
+  </main>
+</body>
+</html>
