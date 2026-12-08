@@ -66,16 +66,8 @@
   border: 0;
   font: inherit;
 }
-.cell { position: relative; background: transparent; }
-.cell-target {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 1px dashed #b896d8;
-  background: transparent;
-  cursor: pointer;
-}
+.cell { position: relative; }
+.cell:empty { outline: 1px dashed #b896d8; outline-offset: -1px; }
 .piece {
   position: relative;
   display: grid;
@@ -97,8 +89,7 @@
 }
 .picture-puzzle .board .piece img { position: absolute; inset: 0; object-fit: fill; }
 .tray .piece img { border-radius: 6px; }
-.piece[aria-pressed="true"], .cell.is-over { z-index: 1; outline: 3px solid #8d25d5; outline-offset: -3px; }
-.piece:focus-visible, .cell-target:focus-visible { z-index: 2; outline: 3px solid #5e00a8; outline-offset: -3px; }
+.cell.is-over { z-index: 1; outline: 3px solid #8d25d5; outline-offset: -3px; }
 .cell.is-over { background: #ecd8ff; }
 .piece.is-dragging { opacity: .3; }
 
@@ -118,10 +109,10 @@
   font-weight: 800;
   content: "!";
 }
-.word-puzzle :is(.piece, .cell-target) { border-radius: 9px; }
-.word-puzzle .piece {
-  position: absolute;
-  inset: 0;
+.word-puzzle .piece { position: absolute; inset: 0; }
+.word-puzzle .cell { border-radius: 9px; }
+.word-puzzle .piece, .piece:not(:has(img)).drag-ghost {
+  border-radius: 9px;
   background: #ead7ff;
   padding: 0 4px;
   font-weight: 800;

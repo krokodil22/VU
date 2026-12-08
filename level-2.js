@@ -19,30 +19,15 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
   const board = puzzle.querySelector(".board");
   const tray = puzzle.querySelector(".tray");
   const status = puzzle.querySelector(".puzzle-status");
-  let selected = null;
   let drag = null;
-  let suppressClick = false;
-
-  function select(piece) {
-    selected?.setAttribute("aria-pressed", "false");
-    selected = piece;
-    selected?.setAttribute("aria-pressed", "true");
-  }
-
-  function updateCell(cell) {
-    cell.querySelector(".cell-target").hidden = Boolean(cell.querySelector(".piece"));
-  }
 
   function move(piece, destination) {
     const source = piece.parentElement;
-    if (!destination || source === destination) return false;
+    if (!destination || source === destination) return;
 
     const occupant = destination.querySelector(".piece");
     if (occupant) source.append(occupant);
     destination.append(piece);
-    updateCell(source);
-    updateCell(destination);
-    select(null);
 
     const ordered = [...board.children].map((cell) => cell.querySelector(".piece"));
     const complete = ordered.every((item, index) => item === pieces[index]);
@@ -52,55 +37,49 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
     return true;
   }
 
-  function makeCell(container, index, piece) {
+  function makeCell(container, piece) {
     const cell = document.createElement("div");
     cell.className = "cell";
-    const target = document.createElement("button");
-    target.type = "button";
-    target.className = "cell-target";
-    target.setAttribute("aria-label", container === board ? `Место ${index + 1}` : `Лоток, место ${index + 1}`);
-    cell.append(target);
     if (piece) cell.append(piece);
-    updateCell(cell);
     container.append(cell);
   }
 
-  pieces.forEach((_, index) => makeCell(board, index));
-  shuffle(pieces).forEach((piece, index) => makeCell(tray, index, piece));
-
-  puzzle.addEventListener("click", (event) => {
-    if (suppressClick && event.detail !== 0) {
-      suppressClick = false;
-      return;
-    }
-    const cell = event.target.closest(".cell");
-    if (!cell) return;
-    const piece = cell.querySelector(".piece");
-    if (selected && move(selected, cell)) {
-      if (event.detail === 0) cell.querySelector(".piece").focus();
-    } else {
-      select(piece === selected ? null : piece);
-    }
-  });
-
-  puzzle.addEventListener("keydown", (event) => {
-    if (event.key === "Escape") select(null);
-  });
-
-  puzzle.addEventListener("pointerdown", (event) => {
-    suppressClick = false;
-    const piece = event.target.closest(".piece");
-    if (!piece || drag || !event.isPrimary || event.button !== 0) return;
-    drag = { piece, id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, target: null };
-  });
+  pieces.forEach(() => makeCell(board));
+  shuffle(pieces).forEach((piece) => makeCell(tray, piece));
 
   function dropTarget(event) {
     const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
     return cell && puzzle.contains(cell) ? cell : null;
   }
 
-  window.addEventListener("pointermove", (event) => {
+  function clearDrag() {
+    if (!drag) return;
+    const { id, piece, ghost, target } = drag;
+    drag = null;
+    ghost?.remove();
+    target?.classList.remove("is-over");
+    piece.classList.remove("is-dragging");
+    if (puzzle.hasPointerCapture(id)) puzzle.releasePointerCapture(id);
+  }
+
+  puzzle.addEventListener("dragstart", (event) => event.preventDefault());
+
+  puzzle.addEventListener("pointerdown", (event) => {
+    const piece = event.target.closest(".piece");
+    if (!piece || !event.isPrimary || event.button !== 0) return;
+
+    clearDrag();
+    event.preventDefault();
+    drag = { piece, id: event.pointerId, x: event.clientX, y: event.clientY, ghost: null, target: null };
+    puzzle.setPointerCapture(event.pointerId);
+  });
+
+  puzzle.addEventListener("pointermove", (event) => {
     if (!drag || event.pointerId !== drag.id) return;
+    if (event.buttons === 0) {
+      clearDrag();
+      return;
+    }
     if (!drag.ghost) {
       if (Math.hypot(event.clientX - drag.x, event.clientY - drag.y) < 6) return;
       const bounds = drag.piece.getBoundingClientRect();
@@ -109,12 +88,10 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
       drag.ghost = drag.piece.cloneNode(true);
       drag.ghost.classList.add("drag-ghost");
       drag.ghost.setAttribute("aria-hidden", "true");
-      drag.ghost.tabIndex = -1;
       drag.ghost.style.width = `${bounds.width}px`;
       drag.ghost.style.height = `${bounds.height}px`;
-      puzzle.append(drag.ghost);
+      document.body.append(drag.ghost);
       drag.piece.classList.add("is-dragging");
-      drag.piece.setPointerCapture(event.pointerId);
     }
     drag.ghost.style.transform = `translate(${event.clientX - drag.offsetX}px, ${event.clientY - drag.offsetY}px)`;
     drag.target?.classList.remove("is-over");
@@ -122,27 +99,26 @@ function setupPuzzle(puzzle, pieces, completeMessage) {
     drag.target?.classList.add("is-over");
   });
 
-  function finishDrag(event) {
+  puzzle.addEventListener("pointerup", (event) => {
     if (!drag || event.pointerId !== drag.id) return;
-    if (drag.ghost) {
-      drag.target?.classList.remove("is-over");
-      drag.ghost.remove();
-      drag.piece.classList.remove("is-dragging");
-      suppressClick = true;
-      if (event.type === "pointerup") move(drag.piece, dropTarget(event));
-    }
-    drag = null;
-  }
+    const { piece, ghost } = drag;
+    const destination = ghost ? dropTarget(event) : null;
+    clearDrag();
+    move(piece, destination);
+  });
 
-  window.addEventListener("pointerup", finishDrag);
-  window.addEventListener("pointercancel", finishDrag);
+  for (const type of ["pointercancel", "lostpointercapture"]) {
+    puzzle.addEventListener(type, (event) => {
+      if (event.pointerId === drag?.id) clearDrag();
+    });
+  }
+  window.addEventListener("blur", clearDrag);
 }
 
+
 function makePiece(content) {
-  const piece = document.createElement("button");
-  piece.type = "button";
+  const piece = document.createElement("div");
   piece.className = "piece";
-  piece.setAttribute("aria-pressed", "false");
   piece.append(content);
   return piece;
 }
