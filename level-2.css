@@ -1,0 +1,142 @@
+.level { padding-bottom: clamp(24px, 4vw, 78px); }
+
+.level .scenery {
+  top: 0;
+  height: max(100svh, 100%);
+}
+
+.level .ribbon { bottom: auto; top: 0; }
+.level .ribbon-left { width: min(48vw, 100svh); }
+.level .ribbon-right { width: min(70vw, 150svh); }
+
+.level .game { --left: -54; --top: 1; --width: 23; }
+.level .camera { --left: 26; --top: 0; --width: 24; --flip: -1; --angle: 8deg; }
+.level .mouse { --left: 36; --top: 24; --width: 20; }
+.level .flash { --left: -53; --top: 29; --width: 13; --flip: -1; --angle: 15deg; }
+.level .keyboard { --left: 18; --top: 41; --width: 42; }
+.level .green { --left: -27; --top: 2.3; }
+.level .green-bottom { --left: 9; --top: 54; --angle: 75deg; }
+.level .blue { --left: 20; --top: .3; --width: 6.4; }
+.level .blue-bottom { --left: -29; --top: 51; --angle: 75deg; }
+.level .star { --left: -47; --top: 18.1; }
+.level .pink-left { --left: -46; --top: 51; }
+.level .pink-right { --left: 44; --top: 16; }
+
+.level-home:focus-visible { outline: 3px solid white; outline-offset: 6px; }
+
+.level-panel {
+  width: min(100%, 77.5vw, 1488px);
+  min-height: min(77.5svh, 837px);
+  margin-top: clamp(28px, 3vw, 58px);
+  padding: clamp(24px, 3vw, 54px);
+  border-radius: clamp(20px, 1.6vw, 30px);
+  background: #fff;
+  color: #25143b;
+  color-scheme: light;
+}
+
+.level-panel h1, .level-panel h2, .level-hint { margin: 0; }
+.level-panel h1 { font-size: clamp(28px, 3vw, 46px); line-height: 1.1; }
+.level-panel h2 { margin-bottom: 10px; font-size: clamp(19px, 2vw, 26px); }
+.level-hint { margin-top: 8px; color: #523968; }
+
+.puzzle { max-width: 970px; margin: 22px auto 0; }
+.picture-layout { display: grid; grid-template-columns: 1.28fr 1fr; gap: clamp(12px, 3vw, 42px); align-items: start; }
+.board, .tray { min-width: 0; }
+.picture-puzzle .board {
+  display: grid;
+  grid-template-columns: 406fr 332fr 469fr;
+  grid-template-rows: 272fr 332fr 243fr;
+  aspect-ratio: 1207 / 847;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f7f0ff;
+}
+.picture-puzzle .tray {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(4px, 1vw, 14px);
+}
+.picture-puzzle .tray .cell { aspect-ratio: 1.35; }
+
+.cell, .piece {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  font: inherit;
+}
+.cell { position: relative; background: transparent; }
+.cell-target {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px dashed #b896d8;
+  background: transparent;
+  cursor: pointer;
+}
+.piece {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  color: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.piece img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+.picture-puzzle .board .piece img { position: absolute; inset: 0; object-fit: fill; }
+.tray .piece img { border-radius: 6px; }
+.piece[aria-pressed="true"], .cell.is-over { z-index: 1; outline: 3px solid #8d25d5; outline-offset: -3px; }
+.piece:focus-visible, .cell-target:focus-visible { z-index: 2; outline: 3px solid #5e00a8; outline-offset: -3px; }
+.cell.is-over { background: #ecd8ff; }
+.piece.is-dragging { opacity: .3; }
+
+.word-puzzle :is(.board, .tray) { display: flex; flex-wrap: wrap; gap: 8px; }
+.word-puzzle .tray { margin-top: 9px; }
+.word-puzzle .cell {
+  flex: 1 0 92px;
+  min-height: 42px;
+}
+.word-puzzle .board .cell:last-child { margin-right: 19px; }
+.word-puzzle .board .cell:last-child::after {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 5px);
+  transform: translateY(-50%);
+  font-size: 23px;
+  font-weight: 800;
+  content: "!";
+}
+.word-puzzle :is(.piece, .cell-target) { border-radius: 9px; }
+.word-puzzle .piece {
+  position: absolute;
+  inset: 0;
+  background: #ead7ff;
+  padding: 0 4px;
+  font-weight: 800;
+}
+.puzzle-status { min-height: 1.4em; margin: 7px 0 0; color: #5e168b; font-weight: 800; }
+.piece.drag-ghost { position: fixed; inset: 0 auto auto 0; z-index: 10; pointer-events: none; cursor: grabbing; }
+
+@media (max-width: 700px) {
+  .level-panel { width: 100%; padding: clamp(14px, 4vw, 28px); }
+  .level .ribbon-left { width: 57%; }
+  .level .ribbon-right { width: 83%; }
+  .level .game { --left: -41; --top: 3; --width: 22; }
+  .level .flash { --left: 22; --top: 4; --width: 13; }
+  .level .blue { --left: 24; --top: 24; }
+  .level .keyboard { --left: 15; --top: 58; }
+  .word-puzzle .cell { flex-basis: 76px; }
+  .word-puzzle .piece { font-size: clamp(14px, 3.5vw, 16px); }
+}
