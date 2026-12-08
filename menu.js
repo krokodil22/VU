@@ -22,6 +22,7 @@ const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduc
 function resetParallax() {
   menu.style.removeProperty("--pointer-x");
   menu.style.removeProperty("--pointer-y");
+  menu.style.removeProperty("--pointer-tilt");
 }
 
 menu.addEventListener("pointermove", (event) => {
@@ -32,6 +33,7 @@ menu.addEventListener("pointermove", (event) => {
   const y = (event.clientY - bounds.top) / bounds.height - 0.5;
   menu.style.setProperty("--pointer-x", `${x * 24}px`);
   menu.style.setProperty("--pointer-y", `${y * 24}px`);
+  menu.style.setProperty("--pointer-tilt", `${(x - y) * 2}deg`);
 });
 
 menu.addEventListener("pointerleave", resetParallax);

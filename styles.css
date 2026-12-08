@@ -129,9 +129,9 @@ body { margin: 0; }
 }
 
 .grades input:checked + .pill {
-  border-color: #ff71c7;
-  background-color: #ff59b5;
-  box-shadow: inset 0 0 0.27em #ae33845e;
+  border-color: #c5f633;
+  background-color: #c5f633;
+  box-shadow: inset 0 0 0.27em #5b84005e;
   color: #16051e;
 }
 
@@ -175,17 +175,61 @@ body { margin: 0; }
   top: calc(var(--top) * var(--unit));
   width: calc(var(--width) * var(--unit));
   transform: translate(
-    calc(var(--pointer-x, 0px) * var(--depth)),
-    calc(var(--pointer-y, 0px) * var(--depth) + var(--lift, 0px))
-  ) rotate(var(--angle, 0deg)) scaleX(var(--flip, 1));
-  transition: transform 320ms cubic-bezier(.2,.65,.3,1);
+    calc(var(--pointer-x, 0px) * var(--depth-x, var(--depth))),
+    calc(var(--pointer-y, 0px) * var(--depth-y, var(--depth)) + var(--lift, 0px))
+  ) rotate(calc(var(--angle, 0deg) + var(--pointer-tilt, 0deg) * var(--tilt, 0))) scaleX(var(--flip, 1));
+  transition: transform var(--drift-duration, 320ms) cubic-bezier(.2,.65,.3,1);
 }
 
-.game { --left: -55.8; --top: 16.9; --width: 34.5; --depth: 1.1; }
-.camera { --left: -50.1; --top: 37.4; --width: 19.2; --depth: .85; --angle: -8deg; }
-.mouse { --left: -30.1; --top: 36; --width: 35.1; --depth: 1.25; --flip: -1; }
-.keyboard { --left: -1.05; --top: 33.15; --width: 53; --depth: 1.55; --angle: 5deg; }
-.flash { --left: 29.9; --top: 18.15; --width: 10.2; --depth: 1.25; --angle: -14deg; }
+.game {
+  --left: -55.8;
+  --top: 16.9;
+  --width: 34.5;
+  --depth-x: 1.2;
+  --depth-y: .65;
+  --tilt: .8;
+  --drift-duration: 270ms;
+}
+.camera {
+  --left: -50.1;
+  --top: 37.4;
+  --width: 19.2;
+  --angle: -8deg;
+  --depth-x: .45;
+  --depth-y: -.85;
+  --tilt: -.65;
+  --drift-duration: 420ms;
+}
+.mouse {
+  --left: -30.1;
+  --top: 36;
+  --width: 35.1;
+  --flip: -1;
+  --depth-x: -1.1;
+  --depth-y: .95;
+  --tilt: 1.1;
+  --drift-duration: 310ms;
+}
+.keyboard {
+  --left: -1.05;
+  --top: 33.15;
+  --width: 53;
+  --angle: 5deg;
+  --depth-x: .65;
+  --depth-y: 1.25;
+  --tilt: -.75;
+  --drift-duration: 470ms;
+}
+.flash {
+  --left: 29.9;
+  --top: 18.15;
+  --width: 10.2;
+  --angle: -14deg;
+  --depth-x: -.8;
+  --depth-y: -.95;
+  --tilt: 1.35;
+  --drift-duration: 360ms;
+}
 .green { --left: -19.9; --top: 28.8; --width: 4.4; --depth: -.75; }
 .blue { --left: 21.2; --top: 24.36; --width: 5.2; --depth: -.8; }
 .star { --left: -1.75; --top: 35.25; --width: 5; --depth: -.95; }
