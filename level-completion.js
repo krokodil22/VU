@@ -3,6 +3,13 @@ const nextLevel = completion.querySelector(".next-level");
 const nextStatus = completion.querySelector(".next-status");
 
 nextLevel.addEventListener("click", () => {
+  if (nextLevel.dataset.next) {
+    const destination = new URL(nextLevel.dataset.next, location.href);
+    const selectedGrade = new URLSearchParams(location.search).get("grade");
+    if (/^[1-5]$/.test(selectedGrade)) destination.searchParams.set("grade", selectedGrade);
+    location.assign(destination);
+    return;
+  }
   nextStatus.textContent = "Следующий уровень пока недоступен.";
 });
 
