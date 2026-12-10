@@ -1,9 +1,3 @@
-.balloon-header {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-
 .balloon-score {
   flex: none;
   margin: 0;

@@ -1,20 +1,15 @@
 const completion = document.querySelector(".level-complete");
 const nextLevel = completion.querySelector(".next-level");
-const nextStatus = completion.querySelector(".next-status");
-
 nextLevel.addEventListener("click", () => {
-  if (nextLevel.dataset.next) {
-    const destination = new URL(nextLevel.dataset.next, location.href);
-    const selectedGrade = new URLSearchParams(location.search).get("grade");
-    if (/^[1-5]$/.test(selectedGrade)) destination.searchParams.set("grade", selectedGrade);
-    location.assign(destination);
-    return;
-  }
-  nextStatus.textContent = "Следующий уровень пока недоступен.";
+  const destination = gameProgress.nextUrl();
+  if (destination) location.assign(destination);
 });
 
+for (const button of document.querySelectorAll("[data-finish]")) {
+  button.addEventListener("click", gameProgress.finish);
+}
+
 completion.addEventListener("close", () => {
-  nextStatus.textContent = "";
   completion.querySelector(".confetti")?.remove();
 });
 
@@ -42,6 +37,8 @@ function launchConfetti() {
 
 function showLevelCompletion() {
   if (completion.open) return;
+  gameProgress.complete();
+  nextLevel.hidden = !gameProgress.nextUrl();
   completion.showModal();
   launchConfetti();
 }

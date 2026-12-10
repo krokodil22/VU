@@ -11,11 +11,6 @@ const runeFeedback = runeTarget.querySelector(".rune-feedback");
 const near = 0.2;
 const throwCooldown = 1500;
 
-const grade = new URLSearchParams(location.search).get("grade");
-if (/^[1-5]$/.test(grade)) {
-  document.querySelector(".level-home").href = `index.html?grade=${grade}`;
-}
-
 const camera = { yaw: 0, pitch: 0 };
 const colors = [
   ["#ffb2df", "#ff55a8", "#a10476"],
@@ -289,6 +284,7 @@ function pop(balloon) {
   updateScore();
 
   if (targetRune && score === goal) {
+    gameProgress.complete();
     stopLooking();
     completedAt = time + .55;
   } else if (targetRune || score === goal) {

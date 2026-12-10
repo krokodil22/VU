@@ -14,11 +14,6 @@ const input = document.querySelector("#typing-input");
 const startOverlay = stage.querySelector(".typing-start");
 const goal = 15;
 
-const grade = new URLSearchParams(location.search).get("grade");
-if (/^[1-5]$/.test(grade)) {
-  document.querySelector(".level-home").href = `index.html?grade=${grade}`;
-}
-
 const toyCatalog = [
   ["game", "game"],
   ["mouse", "mouse"],

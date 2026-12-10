@@ -8,11 +8,12 @@
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="level.css">
   <link rel="stylesheet" href="level-3.css">
+  <script src="game-progress.js" defer></script>
   <script src="level-completion.js" defer></script>
   <script src="level-3.js" defer></script>
 </head>
 <body>
-  <main class="menu level">
+  <main class="menu level" data-level="3">
     <div class="scenery" aria-hidden="true">
       <svg class="ribbon ribbon-left" viewBox="0 0 350 484">
         <path d="M -52 183 C 19 87 89 160 142 220 C 229 319 187 430 112 481 C 44 527 -15 450 17 365 C 53 272 142 242 212 291 C 274 334 303 407 308 539"/>
@@ -38,9 +39,10 @@
     </a>
 
     <section class="level-panel typing-level" aria-label="Клавиатурный тренажёр">
-      <header class="typing-header">
+      <div class="level-toolbar">
+        <button class="finish-level" type="button" data-finish>Завершить</button>
         <p class="typing-score">Поймано <strong>0</strong> / 15</p>
-      </header>
+      </div>
 
       <div class="typing-stage" role="region" aria-label="Автомат с игрушками">
         <div class="conveyor" aria-hidden="true"></div>
@@ -86,8 +88,10 @@
 
   <dialog class="level-complete" aria-labelledby="completion-title">
     <h1 id="completion-title">Молодец! Ты справился!</h1>
-    <button class="next-level" type="button">Идем дальше!</button>
-    <p class="next-status" role="status"></p>
+    <div class="completion-actions">
+      <button class="next-level" type="button">Идем дальше!</button>
+      <button class="finish-level" type="button" data-finish>Завершить</button>
+    </div>
   </dialog>
 </body>
 </html>

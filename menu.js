@@ -15,6 +15,11 @@ if (selectedGrade) {
 
 syncStart();
 form.addEventListener("change", syncStart);
+form.addEventListener("submit", () => {
+  const grade = new FormData(form).get("grade");
+  gameProgress.start(grade);
+  form.action = `level-${gameProgress.firstLevel(grade)}.html`;
+});
 window.addEventListener("pageshow", syncStart);
 
 const motion = matchMedia("(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)");

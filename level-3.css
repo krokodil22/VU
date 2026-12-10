@@ -1,9 +1,3 @@
-.typing-header {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 12px;
-}
-
 .typing-score {
   flex: none;
   margin: 0;
