@@ -66,6 +66,12 @@ const gameProgress = (() => {
     save(run);
   }
 
+  function recordTypedWords(count) {
+    const run = read();
+    if (!run || run.finished || level !== 3 || !routes[run.grade].includes(3)) return;
+    if (count > (run.typedWords ?? 0)) save({ ...run, typedWords: count });
+  }
+
   function nextUrl() {
     const run = read();
     if (!run || run.finished || !run.completed.includes(level)) return null;
@@ -90,12 +96,14 @@ const gameProgress = (() => {
 
     document.querySelector(".level-home").href = menuUrl(run);
     const route = routes[run.grade];
-    if (route.includes(3) && route.every((number) => run.completed.includes(number))) {
+    const reachedTypingGoal = route.includes(3) && run.completed.includes(2)
+      && (run.typedWords >= 7 || run.completed.includes(3));
+    if (run.grade === "5" || reachedTypingGoal) {
       heading.textContent = "Ты - настоящий программист!";
       message.textContent = "Присоединяйся - у тебя впереди великое будущее!";
       illustration.src = "assets/keyboard.webp";
       illustration.alt = "Клавиатура";
-    } else if (run.grade === "5" || run.completed.includes(2)) {
+    } else if (run.completed.includes(2)) {
       heading.textContent = "Такие программисты нужны нам!";
       message.textContent = "Присоединяйся к команде Тетрики, чтобы продолжить развивать свои навыки!";
       illustration.src = "assets/mouse.webp";
@@ -117,5 +125,5 @@ const gameProgress = (() => {
     });
   }
 
-  return { start, firstLevel: (grade) => routes[grade][0], complete, nextUrl, finish, showResult };
+  return { start, firstLevel: (grade) => routes[grade][0], complete, recordTypedWords, nextUrl, finish, showResult };
 })();

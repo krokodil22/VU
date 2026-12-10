@@ -102,7 +102,10 @@ function typeLetter(letter) {
   target.length += 1;
   target.mistakeUntil = 0;
   paintWord(target.toy, target.length);
-  if (target.length === word.length) target.gripAt = time + .24;
+  if (target.length === word.length) {
+    target.gripAt = time + .24;
+    gameProgress.recordTypedWords(caught + 1);
+  }
 }
 
 startOverlay.querySelector("button").addEventListener("click", () => {
