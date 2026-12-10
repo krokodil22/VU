@@ -88,6 +88,10 @@
   font-size: clamp(17px, 2.3vw, 30px);
   line-height: 1.35;
 }
+.result-illustration {
+  width: min(100%, 400px, 54svh);
+  height: auto;
+}
 
 @media (max-width: 700px) {
   .level { padding-inline: 12px; }
@@ -141,7 +145,7 @@
 .level-toolbar .finish-level { min-height: 42px; font-size: 15px; }
 .level-toolbar .finish-level:hover, .next-level:not([hidden]) + .finish-level:hover { background: #e7d3fc; }
 
-.confetti {
+.confetti, .fireworks {
   position: fixed;
   inset: 0;
   z-index: 20;
@@ -149,3 +153,18 @@
   pointer-events: none;
 }
 .confetti span { position: absolute; top: -16px; width: 8px; height: 13px; border-radius: 2px; }
+
+.firework-spark, .firework-rocket {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 9px currentColor;
+  opacity: 0;
+}
+.firework-rocket {
+  height: 24px;
+  border-radius: 999px;
+  background: linear-gradient(white, currentColor, transparent);
+}

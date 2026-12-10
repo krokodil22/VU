@@ -81,11 +81,11 @@ const gameProgress = (() => {
     location.assign("result.html");
   }
 
-  function showResult(heading, message) {
+  function showResult(heading, message, illustration) {
     const run = read();
     if (!run?.finished) {
       location.replace(menuUrl(run));
-      return;
+      return false;
     }
 
     document.querySelector(".level-home").href = menuUrl(run);
@@ -93,13 +93,21 @@ const gameProgress = (() => {
     if (route.includes(3) && route.every((number) => run.completed.includes(number))) {
       heading.textContent = "Ты - настоящий программист!";
       message.textContent = "Присоединяйся - у тебя впереди великое будущее!";
-    } else if (run.completed.includes(2)) {
+      illustration.src = "assets/keyboard.webp";
+      illustration.alt = "Клавиатура";
+    } else if (run.grade === "5" || run.completed.includes(2)) {
       heading.textContent = "Такие программисты нужны нам!";
       message.textContent = "Присоединяйся к команде Тетрики, чтобы продолжить развивать свои навыки!";
+      illustration.src = "assets/mouse.webp";
+      illustration.alt = "Компьютерная мышь";
     } else {
       heading.textContent = "Ты станешь отличным программистом!";
       message.textContent = "Присоединяйся к команде Тетрики!";
+      illustration.src = "assets/computer.webp";
+      illustration.alt = "Компьютер";
     }
+    illustration.hidden = false;
+    return true;
   }
 
   if (level) {
