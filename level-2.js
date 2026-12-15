@@ -9,7 +9,7 @@ const runeName = runeTarget.querySelector(".rune-name");
 const runePath = runeTarget.querySelector("path");
 const runeFeedback = runeTarget.querySelector(".rune-feedback");
 const near = 0.2;
-const throwCooldown = 1500;
+const throwCooldown = 1000;
 
 const camera = { yaw: 0, pitch: 0 };
 const colors = [
@@ -57,6 +57,7 @@ function makeBalloon([angle, height, distance], index) {
 const darts = [];
 const bursts = [];
 let playing = false;
+let awaitingRuneStart = false;
 let score = 0;
 let time = 0;
 let lastFrame = 0;
@@ -106,6 +107,15 @@ function rotate(dx, dy) {
 }
 
 function startPlaying() {
+  if (awaitingRuneStart) {
+    const symbols = shuffle(runePool);
+    const positions = shuffle(balloons.map(({ angle, height, distance }) => ({ angle, height, distance })));
+    balloons.forEach((balloon, index) => {
+      Object.assign(balloon, positions[index], { popped: false, rune: symbols[index] });
+    });
+    awaitingRuneStart = false;
+    runeTarget.hidden = true;
+  }
   playing = true;
   startOverlay.hidden = true;
   canvas.focus({ preventScroll: true });
@@ -193,24 +203,25 @@ function shuffle(items) {
   return result;
 }
 
-function startRuneRound() {
+function previewRuneRound() {
   if (!targetRune) {
     score = 0;
     balloons.push(...extraBalloonPositions.map((position, index) => makeBalloon(position, goal + index)));
     scoreLabel.setAttribute("aria-label", "Найдено подходящих рун");
-    runeTarget.hidden = false;
   }
   if (score === 0) runeOrder = shuffle(runes);
   targetRune = runeOrder[score];
   runePath.setAttribute("d", targetRune.path);
-  runeName.textContent = `Найди руну ${targetRune.name}.`;
+  runeName.textContent = `Запомни руну ${targetRune.name}.`;
   updateScore();
-  const symbols = shuffle(runePool);
-  balloons.forEach((balloon, index) => {
-    balloon.popped = false;
-    balloon.rune = symbols[index];
-  });
   nextRoundAt = Infinity;
+  awaitingRuneStart = true;
+  playing = false;
+  runeTarget.hidden = false;
+  startButton.textContent = "Начать";
+  startOverlay.hidden = false;
+  if (document.pointerLockElement === canvas) document.exitPointerLock();
+  startButton.focus({ preventScroll: true });
 }
 
 function pop(balloon) {
@@ -388,13 +399,13 @@ function frame(now) {
   lastFrame = now;
   time += dt;
 
-  if (time >= nextRoundAt) startRuneRound();
+  if (time >= nextRoundAt) previewRuneRound();
   balloons.forEach(placeBalloon);
   advanceDarts(dt);
 
   const axes = cameraAxes();
   drawArena(axes);
-  balloons.filter((balloon) => !balloon.popped)
+  balloons.filter((balloon) => !awaitingRuneStart && !balloon.popped)
     .map((balloon) => ({ balloon, point: project(balloon, axes) }))
     .filter(({ point }) => point)
     .sort((a, b) => b.point.z - a.point.z)

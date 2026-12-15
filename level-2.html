@@ -41,19 +41,20 @@
 
     <section class="level-panel balloon-level" aria-label="Воздушные шарики">
       <div class="level-toolbar">
-        <p class="level-instruction" id="balloon-controls">Зажми ПКМ, чтобы вращать камеру. Нажми ЛКМ - лопни шарик!</p>
+        <p class="level-instruction" id="balloon-controls">Зажми ПКМ, чтобы вращать камеру. Нажми ЛКМ - лопни шарик! ESC - пауза</p>
         <button class="finish-level" type="button" data-finish>Завершить</button>
         <p class="balloon-score" role="status" aria-label="Лопнуто шариков">0 / 5</p>
       </div>
       <div class="balloon-stage">
         <canvas tabindex="0" aria-label="Игровая сцена" aria-describedby="balloon-controls"></canvas>
         <span class="aim" aria-hidden="true"></span>
-        <div class="rune-target" hidden>
-          <svg viewBox="0 0 32 32" aria-hidden="true"><path></path></svg>
-          <p class="rune-name sr-only" role="status"></p>
-          <p class="rune-feedback" role="status"></p>
-        </div>
         <div class="balloon-start">
+          <div class="rune-target" hidden>
+            <p class="rune-feedback" role="status"></p>
+            <p>Запомни руну</p>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><path></path></svg>
+            <p class="rune-name sr-only" role="status"></p>
+          </div>
           <button type="button">Начать</button>
           <p class="balloon-start-status" role="status"></p>
         </div>

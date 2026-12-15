@@ -43,15 +43,14 @@
 }
 
 .rune-target {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  max-width: calc(100% - 24px);
-  pointer-events: none;
+  margin-bottom: 14px;
+  font-weight: 800;
 }
+.rune-target p { margin: 0 0 8px; }
 .rune-target svg {
   display: block;
   width: clamp(46px, 7vw, 64px);
+  margin: auto;
   padding: 8px;
   border: 1px solid #d8bbff;
   border-radius: 14px;
@@ -62,15 +61,7 @@
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.rune-feedback {
-  width: fit-content;
-  margin: 6px 0 0;
-  padding: 5px 9px;
-  border-radius: 8px;
-  background: #28104e;
-  color: #fff;
-  font-weight: 800;
-}
+.rune-feedback { color: #ffc9df; }
 .rune-feedback:empty { display: none; }
 
 .balloon-start {
