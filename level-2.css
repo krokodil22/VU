@@ -49,7 +49,7 @@
 .rune-target p { margin: 0 0 8px; }
 .rune-target svg {
   display: block;
-  width: clamp(46px, 7vw, 64px);
+  width: clamp(88px, min(16vw, 24svh), 128px);
   margin: auto;
   padding: 8px;
   border: 1px solid #d8bbff;
