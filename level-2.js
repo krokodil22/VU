@@ -56,8 +56,6 @@ function makeBalloon([angle, height, distance], index) {
 
 const darts = [];
 const bursts = [];
-const keys = new Set();
-let look = null;
 let playing = false;
 let score = 0;
 let time = 0;
@@ -107,19 +105,6 @@ function rotate(dx, dy) {
   camera.pitch = Math.max(-1.35, Math.min(1.35, camera.pitch + dy));
 }
 
-function stopLooking() {
-  if (!look) return;
-  const { id } = look;
-  look = null;
-  if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
-}
-
-function moveLook(event) {
-  rotate((event.clientX - look.x) * .006, (look.y - event.clientY) * .006);
-  look.x = event.clientX;
-  look.y = event.clientY;
-}
-
 function startPlaying() {
   playing = true;
   startOverlay.hidden = true;
@@ -130,12 +115,8 @@ function showLockError() {
   startStatus.textContent = "Не удалось захватить курсор. Попробуй ещё раз.";
 }
 
-startButton.addEventListener("click", async (event) => {
+startButton.addEventListener("click", async () => {
   startStatus.textContent = "";
-  if (event.pointerType === "touch" || (!event.pointerType && matchMedia("(pointer: coarse)").matches)) {
-    startPlaying();
-    return;
-  }
   try {
     await canvas.requestPointerLock();
   } catch {
@@ -150,8 +131,6 @@ document.addEventListener("pointerlockchange", () => {
     startPlaying();
   } else if (playing) {
     playing = false;
-    keys.clear();
-    stopLooking();
     startButton.textContent = "Продолжить";
     startOverlay.hidden = false;
     startButton.focus({ preventScroll: true });
@@ -161,7 +140,7 @@ document.addEventListener("pointerlockchange", () => {
 canvas.addEventListener("contextmenu", (event) => event.preventDefault());
 // Mouse events report each button press, including a second button during a drag.
 canvas.addEventListener("mousedown", (event) => {
-  if (document.pointerLockElement === canvas && event.button === 0) throwDart();
+  if (document.pointerLockElement === canvas && !event.sourceCapabilities?.firesTouchEvents && event.button === 0) throwDart();
 });
 
 canvas.addEventListener("mousemove", (event) => {
@@ -170,48 +149,12 @@ canvas.addEventListener("mousemove", (event) => {
   }
 });
 
-canvas.addEventListener("pointerdown", (event) => {
-  if (!playing || completedAt !== Infinity || look || !event.isPrimary || event.pointerType !== "touch") return;
-  event.preventDefault();
-  canvas.focus({ preventScroll: true });
-  look = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false };
-  canvas.setPointerCapture(event.pointerId);
-});
-canvas.addEventListener("pointermove", (event) => {
-  if (look?.id !== event.pointerId) return;
-  if (!look.moved && Math.hypot(event.clientX - look.x, event.clientY - look.y) < 6) return;
-  look.moved = true;
-  moveLook(event);
-});
-canvas.addEventListener("pointerup", (event) => {
-  if (look?.id !== event.pointerId) return;
-  const tapped = !look.moved && Math.hypot(event.clientX - look.x, event.clientY - look.y) < 6;
-  stopLooking();
-  if (tapped) throwDart();
-});
-for (const type of ["pointercancel", "lostpointercapture"]) {
-  canvas.addEventListener(type, (event) => {
-    if (look?.id === event.pointerId) stopLooking();
-  });
-}
-
 canvas.addEventListener("keydown", (event) => {
   if (event.key === "Escape" && document.pointerLockElement === canvas) {
     document.exitPointerLock();
-    return;
-  }
-  if (!playing) return;
-  if (event.key.startsWith("Arrow")) {
-    event.preventDefault();
-    keys.add(event.key);
-  } else if (event.code === "Space") {
-    event.preventDefault();
-    if (!event.repeat) throwDart();
   }
 });
-canvas.addEventListener("keyup", (event) => keys.delete(event.key));
-canvas.addEventListener("blur", () => keys.clear());
-window.addEventListener("blur", stopLooking);
+
 function throwDart() {
   const now = performance.now();
   if (!playing || nextRoundAt !== Infinity || completedAt !== Infinity || now - lastThrow < throwCooldown) return;
@@ -285,7 +228,6 @@ function pop(balloon) {
 
   if (targetRune && score === goal) {
     gameProgress.complete();
-    stopLooking();
     completedAt = time + .55;
   } else if (targetRune || score === goal) {
     nextRoundAt = time + .55;
@@ -446,10 +388,6 @@ function frame(now) {
   lastFrame = now;
   time += dt;
 
-  if (completedAt === Infinity) {
-    rotate((Number(keys.has("ArrowRight")) - Number(keys.has("ArrowLeft"))) * dt * 1.8,
-      (Number(keys.has("ArrowUp")) - Number(keys.has("ArrowDown"))) * dt * 1.8);
-  }
   if (time >= nextRoundAt) startRuneRound();
   balloons.forEach(placeBalloon);
   advanceDarts(dt);

@@ -99,9 +99,3 @@
 .balloon-start-status { max-width: 28ch; margin: 12px; }
 .balloon-start-status:empty { display: none; }
 .balloon-stage:is(.is-complete, :has(.balloon-start:not([hidden]))) .aim { visibility: hidden; }
-
-.balloon-controls { display: none; margin: 10px 0 0; color: #533569; font-size: clamp(13px, 2vw, 16px); }
-
-@media (pointer: coarse) {
-  .balloon-controls { display: block; }
-}

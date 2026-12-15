@@ -68,10 +68,9 @@ body { margin: 0; }
 
 .grades {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: calc(2.75 * var(--unit));
-  width: calc(68.6 * var(--unit));
-  translate: calc(.24 * var(--unit)) 0;
+  width: calc(54.3 * var(--unit));
   min-inline-size: 0;
   margin: 0;
   padding: 0;
@@ -256,13 +255,9 @@ body { margin: 0; }
 
   .grades {
     width: 100%;
-    translate: none;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
-
-  .grades label { grid-column: span 2; }
-  .grades label:nth-of-type(4) { grid-column: 2 / span 2; }
 
   .grades .pill {
     height: 48px;

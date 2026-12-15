@@ -5,7 +5,6 @@ const gameProgress = (() => {
     "2": [1, 2],
     "3": [1, 2, 3],
     "4": [1, 2, 3],
-    "5": [2, 3],
   };
   const selectedGrade = new URLSearchParams(location.search).get("grade");
   const level = Number(document.querySelector("[data-level]")?.dataset.level);
@@ -98,7 +97,7 @@ const gameProgress = (() => {
     const route = routes[run.grade];
     const reachedTypingGoal = route.includes(3) && run.completed.includes(2)
       && (run.typedWords >= 7 || run.completed.includes(3));
-    if (run.grade === "5" || reachedTypingGoal) {
+    if (reachedTypingGoal) {
       heading.textContent = "Ты - настоящий программист!";
       message.textContent = "Присоединяйся - у тебя впереди великое будущее!";
       illustration.src = "assets/keyboard.webp";
