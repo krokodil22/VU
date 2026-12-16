@@ -96,7 +96,7 @@ const gameProgress = (() => {
     document.querySelector(".level-home").href = menuUrl(run);
     const route = routes[run.grade];
     const reachedTypingGoal = route.includes(3) && run.completed.includes(2)
-      && (run.typedWords >= 7 || run.completed.includes(3));
+      && (run.typedWords >= 10 || run.completed.includes(3));
     if (reachedTypingGoal) {
       heading.textContent = "Ты - настоящий программист!";
       message.textContent = "Присоединяйся - у тебя впереди великое будущее!";
